@@ -129,6 +129,7 @@ body {
 /* dokud skript nevybere malbu motivu, nic neukazovat */
 .platno img:not([src]) { visibility: hidden; }
 .listek { left: var(--x-c); top: var(--y-c); }
+.sane { left: var(--sx-c); top: var(--sy-c); width: var(--sw-c); height: var(--sh-c); display: var(--sd-c, block); }
 
 /* Mobily a tablety na výšku: malba na výšku vyplní celou obrazovku. */
 @media (max-aspect-ratio: 3/4) {
@@ -143,6 +144,7 @@ body {
   }
   .platno img { -webkit-mask-image: none; mask-image: none; }
   .listek { left: var(--x-v); top: var(--y-v); }
+  .sane { left: var(--sx-v); top: var(--sy-v); width: var(--sw-v); height: var(--sh-v); display: var(--sd-v, block); }
 }
 
 /* Ultraširoké monitory (21:9, 32:9): panorama přes celou obrazovku. */
@@ -159,6 +161,7 @@ body {
   }
   .platno img { -webkit-mask-image: none; mask-image: none; }
   .listek { left: var(--x-p); top: var(--y-p); }
+  .sane { left: var(--sx-p); top: var(--sy-p); width: var(--sw-p); height: var(--sh-p); display: var(--sd-p, block); }
 }
 
 /* ---------- Lístky s iniciálami ---------- */
@@ -365,6 +368,105 @@ button.listek:focus-visible .listek__jmeno { opacity: 1; }
   .karta h2 { font-size: 24px; }
 }
 
+/* ---------- Dopis Ježíškovi (assets/js/dopis.js): saně v malbě a okno s dopisem ---------- */
+.sane {
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* saně jemně třpytí, aby bylo poznat, že se na ně dá klepnout */
+.sane::before {
+  content: '';
+  position: absolute;
+  inset: -15%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 236, 170, 0.5), rgba(255, 236, 170, 0));
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: sane-trpyt 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.sane:hover::before, .sane:focus-visible::before { opacity: 1; animation: none; }
+.sane:focus-visible { outline: 3px solid #fff1c8; outline-offset: 2px; }
+@keyframes sane-trpyt { 0%, 100% { opacity: 0; } 50% { opacity: 0.85; } }
+
+.dopis { max-height: calc(100dvh - 16px); overflow: auto; }
+.dopis h2 { padding-right: 40px; }
+.dopis__formular { display: flex; flex-direction: column; gap: 14px; }
+.dopis__formular[hidden], .dopis__hotovo[hidden] { display: none; }
+.dopis__pole {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--hneda);
+}
+.dopis__pole input, .dopis__pole textarea {
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #e0c98f;
+  border-radius: 12px;
+  background: #fffaf0;
+  color: var(--inkoust);
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.dopis__pole textarea { min-height: 150px; resize: vertical; }
+.dopis__pole input:focus-visible, .dopis__pole textarea:focus-visible { outline: 3px solid var(--hneda); outline-offset: 0; border-color: var(--zlato); }
+.dopis__past { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.dopis__robot:empty { display: none; }
+.dopis__zprava { margin: 0; min-height: 1.35em; font-size: 17px; color: var(--hneda); }
+.dopis__zprava:empty { display: none; }
+.dopis__zprava--chyba { color: #9c2a1a; }
+.dopis__odeslat, .dopis__dalsi {
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--hneda);
+  color: #fff8e6;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.dopis__odeslat:hover, .dopis__dalsi:hover { background: #57360b; }
+.dopis__odeslat:disabled { opacity: 0.6; cursor: default; }
+.dopis__odeslat:focus-visible, .dopis__dalsi:focus-visible { outline: 3px solid var(--zlato); outline-offset: 2px; }
+.dopis__pozn { margin: 0; font-size: 15px; line-height: 1.35; color: #6b5a3e; }
+.dopis__hotovo { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 0 4px; text-align: center; }
+.dopis__dekujeme { margin: 0; font-size: 22px; }
+.dopis__obalka {
+  width: 76px;
+  height: 76px;
+  fill: #fffaf0;
+  stroke: var(--hneda);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  animation: dopis-let 2.2s ease-in 0.3s both;
+}
+.dopis__obalka path:last-child { fill: var(--zlato); stroke: none; }
+@keyframes dopis-let {
+  0% { transform: none; opacity: 1; }
+  100% { transform: translate(140px, -170px) rotate(18deg) scale(0.35); opacity: 0; }
+}
+
 /* ---------- Ohňostroj (motiv Silvestr a Nový rok, assets/js/ohnostroj.js) ---------- */
 .ohnostroj {
   position: absolute;
@@ -410,4 +512,6 @@ button.listek:focus-visible .listek__jmeno { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
+  .sane::before { animation: none; opacity: 0.6; }
+  .dopis__obalka { animation: none; }
 }

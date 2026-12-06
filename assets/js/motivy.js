@@ -39,6 +39,20 @@ window.HOLASOVI.motivy = {
   // místo, podle jehož slunce se střídá den a noc
   misto: { nazev: 'Brno', sirka: 49.195, delka: 16.608 },
 
+  // Dopis Ježíškovi (assets/js/dopis.js): klepnutí na saně v malbě otevře dopis, který se odešle
+  // přes Formspree na jezisek@holasovi.net. Oba klíče jsou veřejné (tajný klíč Turnstile je jen
+  // v nastavení formuláře na Formspree). Prázdný formspree = dopis vypnutý.
+  dopis: {
+    formspree: '',     // ID formuláře z formspree.io/f/<ID>
+    turnstile: '',     // site key Cloudflare Turnstile (ochrana proti robotům)
+    do: '24. 12.',     // poslední den, kdy jde dopis poslat
+    // saně v malbě: [vlevo, nahoře, šířka, výška] v procentech malby
+    sane: {
+      'vanoce':          { ctverec: [3, 3, 29, 19], vyska: [8, 13, 23, 7], panorama: [25, 12, 9, 20] },
+      'narozeniny-vera': { ctverec: [3, 3, 29, 19], vyska: [8, 13, 23, 7], panorama: [25, 12, 9, 20] }
+    }
+  },
+
   obdobi: {
     jaro:   { nazev: 'Jaro',   obrazky: ['ctverec', 'vyska', 'panorama'] },
     leto:   { nazev: 'Léto',   obrazky: ['ctverec', 'vyska', 'panorama'] },

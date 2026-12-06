@@ -97,9 +97,25 @@ Vyzkoušet motiv předem jde přes adresu:
 
 **Ohňostroj** (`assets/js/ohnostroj.js`): na Silvestra a na Nový rok celý den. Rakety v barvách lístků startují samy a klepnutí na oblohu mimo lístky vypustí další. O půlnoci na Nový rok přijde dvanáctivteřinové finále. Oba dny je strom v nočním režimu, aby ohňostroj vynikl. Při zapnutém omezení pohybu v systému startují rakety jen po klepnutí.
 
+## Dopis Ježíškovi
+
+Ve vánočním motivu a na Věrčiny narozeniny (do Štědrého dne, `dopis.do` v `motivy.js`) jdou saně se soby v malbě otevřít klepnutím: okno „Dopis Ježíškovi“ se jménem a textem dopisu. Dopis se odešle přes službu [Formspree](https://formspree.io) na jezisek@holasovi.net. Saně jemně třpytí, aby bylo poznat, že se na ně dá klepnout; jejich poloha v malbě je v `motivy.js` (`dopis.sane`, v procentech malby pro čtverec, výšku a panorama).
+
+**Zabezpečení:**
+- Příjemce je napevno v nastavení formuláře na Formspree; ze stránky ho nejde změnit, formulář tedy nejde zneužít k posílání pošty jinam.
+- Ověření, že nepíše robot: Cloudflare Turnstile. Odpověď ověřuje Formspree tajným klíčem, který je jen v nastavení formuláře na Formspree (nikdy v tomto veřejném repozitáři).
+- Formulář přijímá odeslání jen z holasovi.net (nastavení „Restrict to domain“ na Formspree).
+- Past na roboty (skryté pole `_gotcha`), odeslání nejdřív 3 s po otevření, délka jména nejvýš 60 a dopisu 2000 znaků, nejvýš 5 dopisů za den z jednoho prohlížeče, žádné přílohy. Text dopisu se na stránce nikde nevkládá jako HTML a do e-mailu přijde jako prostý text.
+- Služby Formspree a Turnstile se načtou až po klepnutí na saně; běžná návštěva stránky je nevolá. Formspree zdarma: 50 dopisů měsíčně.
+
+**Nastavení (jednou):**
+1. [Cloudflare](https://dash.cloudflare.com) → **Turnstile** → přidat widget pro `holasovi.net` (a `www.holasovi.net`), režim Managed. **Site key** je veřejný, **Secret key** se vloží jen do Formspree.
+2. [Formspree](https://formspree.io) → nový formulář s cílovou adresou jezisek@holasovi.net; v nastavení formuláře **Restrict to domain** `holasovi.net` a v části **CAPTCHA** zvolit Cloudflare Turnstile a vložit Secret key.
+3. Do `motivy.js` (`dopis`) doplnit `formspree` (ID z adresy `formspree.io/f/<ID>`) a `turnstile` (Site key). Dokud jsou prázdné, saně ani okno se neukážou.
+
 ## Jak web funguje
 
-Statický web bez sestavování: HTML, CSS a malý skript. Nepoužívá cookies, měření návštěvnosti ani externí služby, písma jsou uložená přímo na webu.
+Statický web bez sestavování: HTML, CSS a malý skript. Nepoužívá cookies, měření návštěvnosti ani externí služby, písma jsou uložená přímo na webu. Jedinou výjimkou je Dopis Ježíškovi (níže): služby Formspree a Cloudflare Turnstile se načtou až po klepnutí na saně.
 
 Podle tvaru obrazovky se zobrazí jedna ze tří verzí malby:
 
@@ -122,6 +138,7 @@ assets/js/motivy.js     motivy podle ročního období a svátků
 assets/js/obdobi.js     výběr motivu podle data (rovnodennosti, Velikonoce)
 assets/js/ohnostroj.js  ohňostroj pro Silvestr a Nový rok
 assets/js/strom.js      lístky a karta s kontaktem
+assets/js/dopis.js      Dopis Ježíškovi (saně v adventní malbě)
 assets/img/motivy/      malby stromu a pozadí pro jednotlivé motivy
 assets/img/nahled.jpg   náhled pro sdílení odkazu
 assets/fonts/           písma Cinzel, Cinzel Decorative a EB Garamond
