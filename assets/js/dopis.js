@@ -66,8 +66,7 @@
         '<div class="dopis__robot"></div>' +
         '<p class="dopis__zprava" role="status" aria-live="polite"></p>' +
         '<button class="dopis__odeslat" type="submit">Poslat Ježíškovi</button>' +
-        '<p class="dopis__pozn">Dopis se pošle přes služby Formspree a Cloudflare Turnstile (ověření, že nejsi robot). ' +
-          'Nepiš do něj adresu ani telefon.</p>' +
+        '<p class="dopis__pozn">Adresu ani telefon do dopisu nepiš, Ježíšek tě najde i tak.</p>' +
       '</form>' +
       '<div class="dopis__hotovo" hidden>' +
         '<svg class="dopis__obalka" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="16" width="52" height="34" rx="4"/><path d="M8 19l24 18 24-18"/><path d="M32 6l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z"/></svg>' +
