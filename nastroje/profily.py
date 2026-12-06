@@ -78,14 +78,14 @@ CINNOST_FRANTISEK = {
         {
             'nadpis': ('Integrační scénáře', 'Integration scenarios', 'Integrationsszenarien'),
             'popis': (
-                'Bohaté zkušenosti s&nbsp;různými scénáři: Jungheinrich VNA/LRK/PRK, Kardex VNA, balicí linky, aplikátory, roboty, synchronizace dat, portálové aplikace, konverze dat do jednotného prostředí a mnoho dalších.',
+                'Bohaté zkušenosti s&nbsp;různými scénáři: Jungheinrich VNA/LRK/PRK, Kardex VNA, balicí linky, aplikátory, roboti, synchronizace dat, portálové aplikace, konverze dat do jednotného prostředí a mnoho dalších.',
                 'Strong experience with various integration scenarios: Jungheinrich VNA/LRK/PRK, Kardex VNA, packaging lines, applicators, robots, data synchronization, portal applications, data conversion into a unified environment and many others.',
                 'Umfangreiche Erfahrung mit verschiedenen Integrationsszenarien: Jungheinrich VNA/LRK/PRK, Kardex VNA, Verpackungslinien, Applikatoren, Roboter, Datensynchronisation, Portalanwendungen, Datenkonvertierung in eine einheitliche Umgebung und viele weitere.',
             ),
             'stitky': ['Jungheinrich VNA/LRK/PRK', 'Kardex VNA',
                        ('Balicí linky', 'Packaging lines', 'Verpackungslinien'),
                        ('Aplikátory', 'Applicators', 'Applikatoren'),
-                       ('Roboty', 'Robots', 'Roboter'),
+                       ('Roboti', 'Robots', 'Roboter'),
                        ('Synchronizace dat', 'Data synchronization', 'Datensynchronisation'),
                        ('Portálové aplikace', 'Portal applications', 'Portalanwendungen'),
                        ('Konverze dat', 'Data conversion', 'Datenkonvertierung')],
