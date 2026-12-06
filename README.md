@@ -105,7 +105,7 @@ Ve vánočním motivu a na Věrčiny narozeniny (do Štědrého dne, `dopis.do` 
 - Příjemce je napevno v nastavení formuláře na Formspree; ze stránky ho nejde změnit, formulář tedy nejde zneužít k posílání pošty jinam.
 - Ověření, že nepíše robot: Cloudflare Turnstile. Odpověď ověřuje Formspree tajným klíčem, který je jen v nastavení formuláře na Formspree (nikdy v tomto veřejném repozitáři).
 - Formulář přijímá odeslání jen z holasovi.net (nastavení „Restrict to domain“ na Formspree).
-- Past na roboty (skryté pole `_gotcha`), odeslání nejdřív 3 s po otevření, délka jména nejvýš 60 a dopisu 2000 znaků, nejvýš 5 dopisů za den z jednoho prohlížeče, žádné přílohy. Text dopisu se na stránce nikde nevkládá jako HTML a do e-mailu přijde jako prostý text.
+- Past na roboty (skryté pole `_gotcha`), odeslání nejdřív 3 s po otevření, délka jména nejvýš 60 a dopisu 5000 znaků (od 80 % se pod dopisem ukáže, kolik znaků zbývá, a když se vložený text nevejde, řekne se to), nejvýš 5 dopisů za den z jednoho prohlížeče, žádné přílohy. Text dopisu se na stránce nikde nevkládá jako HTML a do e-mailu přijde jako prostý text.
 - Služby Formspree a Turnstile se načtou až po klepnutí na saně; běžná návštěva stránky je nevolá. Formspree zdarma: 50 dopisů měsíčně.
 
 **Nastavení (jednou):**

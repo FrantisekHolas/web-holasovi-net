@@ -26,7 +26,8 @@
   }
 
   var MAX_JMENO = 60;
-  var MAX_DOPIS = 2000;
+  var MAX_DOPIS = 5000;
+  var UKAZAT_POCET = 0.8;  // od jaké části limitu se pod dopisem ukáže, kolik znaků zbývá
   var MAX_ZA_DEN = 5;      // dopisů z jednoho prohlížeče za den (proti nechtěnému opakování)
   var KLIC_LIMITU = 'holasovi-dopisy';
 
@@ -61,7 +62,8 @@
         '<label class="dopis__pole"><span>Jak se jmenuješ?</span>' +
           '<input name="jmeno" type="text" required maxlength="' + MAX_JMENO + '" autocomplete="given-name"></label>' +
         '<label class="dopis__pole"><span>Milý Ježíšku,</span>' +
-          '<textarea name="dopis" required maxlength="' + MAX_DOPIS + '" rows="7"></textarea></label>' +
+          '<textarea name="dopis" required maxlength="' + MAX_DOPIS + '" rows="7" aria-describedby="dopis-pocet"></textarea></label>' +
+        '<p class="dopis__pocet" id="dopis-pocet" aria-live="polite" hidden></p>' +
         '<label class="dopis__past" aria-hidden="true">Nevyplňovat<input name="_gotcha" type="text" tabindex="-1" autocomplete="off"></label>' +
         '<div class="dopis__robot"></div>' +
         '<p class="dopis__zprava" role="status" aria-live="polite"></p>' +
@@ -86,6 +88,8 @@
   var zprava = okno.querySelector('.dopis__zprava');
   var odeslat = okno.querySelector('.dopis__odeslat');
   var hotovo = okno.querySelector('.dopis__hotovo');
+  var pole = formular.querySelector('textarea[name="dopis"]');
+  var pocet = okno.querySelector('.dopis__pocet');
   var otevreno = 0;
   var odesila = false;
   var widget = null;
@@ -107,6 +111,33 @@
     z.pocet++;
     try { localStorage.setItem(KLIC_LIMITU, JSON.stringify(z)); } catch (e) { /* bez úložiště nevadí */ }
   }
+
+  // ---------- Délka dopisu: prohlížeč text nad limit potichu nevezme (při vložení odřízne konec),
+  // proto se pod dopisem ukáže, kolik znaků zbývá, a když se něco nevešlo, řekne se to ----------
+  var uriznuto = false;
+  function znaky(n) {
+    return n === 1 ? 'Zbývá 1 znak' : n >= 2 && n <= 4 ? 'Zbývají ' + n + ' znaky' : 'Zbývá ' + n + ' znaků';
+  }
+  function ukazPocet() {
+    var zbyva = MAX_DOPIS - pole.value.length;
+    var text = '';
+    if (uriznuto) text = 'Celý text se do dopisu nevešel, konec chybí. Zbytek můžeš poslat v dalším dopisu.';
+    else if (zbyva <= 0) text = 'Víc se do dopisu nevejde. Zbytek můžeš poslat v dalším dopisu.';
+    else if (pole.value.length >= MAX_DOPIS * UKAZAT_POCET) text = znaky(zbyva);
+    pocet.textContent = text;
+    pocet.hidden = !text;
+    pocet.classList.toggle('dopis__pocet--plno', uriznuto || zbyva <= 0);
+  }
+  pole.addEventListener('paste', function (e) {
+    var schranka = e.clipboardData || window.clipboardData;
+    var vlozeno = schranka ? String(schranka.getData('text') || '').replace(/\r\n?/g, '\n') : '';
+    var volno = MAX_DOPIS - pole.value.length + (pole.selectionEnd - pole.selectionStart);
+    uriznuto = volno > 0 && vlozeno.length > volno;   // je-li dopis už plný, hláška o tom tam je
+  });
+  pole.addEventListener('input', function () {
+    ukazPocet();
+    uriznuto = false;   // hláška o useknutém konci zůstane do dalšího psaní
+  });
 
   // ---------- Cloudflare Turnstile: načte se až po prvním otevření ----------
   var turnstileStav = '';   // '' | 'nacita' | 'hotovo' | 'chyba'
@@ -158,6 +189,7 @@
 
   function hotovoUkaz() {
     formular.reset();
+    ukazPocet();
     formular.hidden = true;
     hotovo.hidden = false;
     hotovo.focus();   // čtečka obrazovky přečte přání

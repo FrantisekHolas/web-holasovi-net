@@ -427,6 +427,8 @@ button.listek:focus-visible .listek__jmeno { opacity: 1; }
 }
 .dopis__pole textarea { min-height: 150px; resize: vertical; }
 .dopis__pole input:focus-visible, .dopis__pole textarea:focus-visible { outline: 3px solid var(--hneda); outline-offset: 0; border-color: var(--zlato); }
+.dopis__pocet { margin: -8px 0 0; font-size: 15px; line-height: 1.35; text-align: right; color: #6b5a3e; }
+.dopis__pocet--plno { text-align: left; color: #9c2a1a; }
 .dopis__past { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .dopis__robot:empty { display: none; }
 .dopis__zprava { margin: 0; min-height: 1.35em; font-size: 17px; color: var(--hneda); }
