@@ -43,7 +43,7 @@ window.HOLASOVI.motivy = {
   // přes Formspree na jezisek@holasovi.net. Oba klíče jsou veřejné (tajný klíč Turnstile je jen
   // v nastavení formuláře na Formspree). Prázdný formspree = dopis vypnutý.
   dopis: {
-    formspree: '',     // ID formuláře z formspree.io/f/<ID>
+    formspree: 'xrpkgllo',     // ID formuláře z formspree.io/f/<ID> (veřejné)
     turnstile: '0x4AAAAAAGijhnHOZ9ztXX30',     // site key Cloudflare Turnstile (ochrana proti robotům, veřejný)
     do: '24. 12.',     // poslední den, kdy jde dopis poslat
     // saně v malbě: [vlevo, nahoře, šířka, výška] v procentech malby
