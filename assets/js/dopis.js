@@ -68,10 +68,15 @@
         '<button class="dopis__odeslat" type="submit">Poslat Ježíškovi</button>' +
         '<p class="dopis__pozn">Adresu ani telefon do dopisu nepiš, Ježíšek tě najde i tak.</p>' +
       '</form>' +
-      '<div class="dopis__hotovo" hidden>' +
-        '<svg class="dopis__obalka" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="16" width="52" height="34" rx="4"/><path d="M8 19l24 18 24-18"/><path d="M32 6l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z"/></svg>' +
-        '<p class="dopis__dekujeme">Dopis odletěl k Ježíškovi!</p>' +
-        '<button class="dopis__dalsi" type="button">Napsat další dopis</button>' +
+      // po odeslání: obálka odletí a na jejím místě se rozsvítí hvězda; další dopis = znovu klepnout na saně
+      '<div class="dopis__hotovo" tabindex="-1" hidden>' +
+        '<div class="dopis__let" aria-hidden="true">' +
+          '<svg class="dopis__obalka" viewBox="0 0 64 64"><rect x="6" y="16" width="52" height="34" rx="4"/><path d="M8 19l24 18 24-18"/><path d="M32 6l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z"/></svg>' +
+          '<svg class="dopis__hvezda" viewBox="0 0 64 64"><path d="M32 5L38.8 23.7L58.6 24.3L42.9 36.6L48.5 55.7L32 44.5L15.5 55.7L21.1 36.6L5.4 24.3L25.2 23.7z"/></svg>' +
+        '</div>' +
+        '<p class="dopis__dekujeme">Dopis je na cestě k Ježíškovi!</p>' +
+        '<p class="dopis__prani">Přejeme Ti veselé Vánoce plné pohody a do nového roku hodně zdraví, štěstí a radosti.</p>' +
+        '<p class="dopis__podpis">Holasovi</p>' +
       '</div>' +
     '</div>';
   document.body.appendChild(okno);
@@ -150,17 +155,12 @@
   });
   okno.querySelector('.karta__zavrit').addEventListener('click', function () { okno.close(); });
   okno.addEventListener('click', function (e) { if (e.target === okno) okno.close(); });
-  okno.querySelector('.dopis__dalsi').addEventListener('click', function () {
-    ukazFormular();
-    otevreno = Date.now();
-    formular.querySelector('input[name="jmeno"]').focus();
-  });
 
   function hotovoUkaz() {
     formular.reset();
     formular.hidden = true;
     hotovo.hidden = false;
-    hotovo.querySelector('.dopis__dalsi').focus();
+    hotovo.focus();   // čtečka obrazovky přečte přání
   }
 
   formular.addEventListener('submit', function (e) {
