@@ -41,8 +41,8 @@ window.HOLASOVI = {
         { typ: 'telefon', cislo: '+420 776 280 026' }
       ],
       odkazy: [
-        { popis: 'Webová stránka', text: 'frantisek.holasovi.net', url: 'https://frantisek.holasovi.net' },
         { popis: 'LinkedIn', text: 'František Holas', url: 'https://cz.linkedin.com/in/franti%C5%A1ek-holas-5353041b', ikona: 'linkedin' },
+        { popis: 'Webová stránka', text: 'frantisek.holasovi.net', url: 'https://frantisek.holasovi.net' },
         { popis: 'Podnikatelský profil', text: 'IČO 88722520', url: 'frantisek-profil-88722520/', ikona: 'firma' }
       ]
     },
