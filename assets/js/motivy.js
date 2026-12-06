@@ -44,7 +44,7 @@ window.HOLASOVI.motivy = {
   // v nastavení formuláře na Formspree). Prázdný formspree = dopis vypnutý.
   dopis: {
     formspree: '',     // ID formuláře z formspree.io/f/<ID>
-    turnstile: '',     // site key Cloudflare Turnstile (ochrana proti robotům)
+    turnstile: '0x4AAAAAAGijhnHOZ9ztXX30',     // site key Cloudflare Turnstile (ochrana proti robotům, veřejný)
     do: '24. 12.',     // poslední den, kdy jde dopis poslat
     // saně v malbě: [vlevo, nahoře, šířka, výška] v procentech malby
     sane: {
