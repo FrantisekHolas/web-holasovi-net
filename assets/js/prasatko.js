@@ -11,7 +11,7 @@
   var H = window.HOLASOVI || {};
   var motiv = H.motiv;
   var platno = document.getElementById('platno');
-  var POLOHA = { 'vanoce': { ctverec: [62, 72, 6, 10.2], vyska: [62, 68.5, 10, 9.5], panorama: [73, 67, 3, 18.3] } };
+  var POLOHA = { 'vanoce': { ctverec: [61.5, 72.5, 7, 9.8], vyska: [61, 69, 11.5, 9], panorama: [72.5, 67, 3.6, 18.1] } };
   var OD_HODINY = 16;
   if (!platno || !motiv || !POLOHA[motiv.id] || !H.kalendar || !H.ted || typeof HTMLDialogElement !== 'function') return;
 
@@ -22,14 +22,14 @@
   var dnes = H.kalendar.casVPraze(H.ted());
   if (dnes.mesic !== 12 || dnes.den !== 24) return;
 
-  // obrázek: assets/img/prasatko.webp (300 × 509, průhledné pozadí), jiskřičky přes něj
+  // obrázek: assets/img/prasatko.webp (300 × 420, průhledné pozadí), jiskřičky přes něj
   var JISKRY =
-    '<svg class="prasatko__jiskry" viewBox="0 0 100 170" aria-hidden="true">' +
+    '<svg class="prasatko__jiskry" viewBox="0 0 100 140" aria-hidden="true">' +
       '<path class="prasatko__jiskra" d="M10 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>' +
       '<path class="prasatko__jiskra" d="M88 14l1.6 4.4 4.4 1.6-4.4 1.6L88 26l-1.6-4.4L82 20l4.4-1.6z"/>' +
       '<path class="prasatko__jiskra" d="M92 96l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/>' +
     '</svg>';
-  var OBRAZEK = '<img src="assets/img/prasatko.webp" alt="" width="300" height="509" decoding="async">' + JISKRY;
+  var OBRAZEK = '<img src="assets/img/prasatko.webp" alt="" width="300" height="420" decoding="async">' + JISKRY;
 
   var tlacitko = null;
   function ukaz() {

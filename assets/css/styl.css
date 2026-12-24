@@ -640,7 +640,7 @@ button.listek:focus-visible .listek__jmeno { opacity: 1; }
 @keyframes prasatko-jiskra { 0%, 100% { opacity: 0; transform: scale(0.3); } 50% { opacity: 1; transform: scale(1); } }
 .prasatko-karta .karta__obsah { align-items: center; text-align: center; }
 .prasatko-karta h2 { padding: 0 40px; }
-.prasatko-karta__obrazek { width: 120px; height: 204px; }
+.prasatko-karta__obrazek { width: 160px; height: 224px; }
 .prasatko-karta p { margin: 0; font-size: 19px; line-height: 1.4; }
 
 /* ---------- Ohňostroj (motiv Silvestr a Nový rok, assets/js/ohnostroj.js) ---------- */
