@@ -46,6 +46,7 @@
   ];
   var I_BRNO = 11;
   var PRILET = cas(18);
+  var KRUH_M = 25, KRUH_S = 40;   // kroužení nad zastávkou v Brně: poloměr v metrech, sekund na kruh
   var ODLET = cas(19);
 
   var trasa = null;       // window.HOLASOVI.radarTrasa po načtení
@@ -198,8 +199,16 @@
     var f = c[2] > a[2] ? Math.min(1, Math.max(0, (t - a[2]) / (c[2] - a[2]))) : 1;
     var zastavka = null;
     trasa.zastavky.forEach(function (z) { if (t >= z.od && t <= z.do && z.do > z.od) zastavka = z; });
-    return { x: a[0] + (c[0] - a[0]) * f, y: a[1] + (c[1] - a[1]) * f, dx: c[0] - a[0], dy: c[1] - a[1], index: i,
-             ulice: trasa.ulice[c[3]] || trasa.ulice[a[3]] || '', zastavka: zastavka };
+    var x = a[0] + (c[0] - a[0]) * f, y = a[1] + (c[1] - a[1]) * f, dx = c[0] - a[0], dy = c[1] - a[1];
+    if (zastavka) {
+      // na zastávce saně krouží nad místem (kruh KRUH_M metrů za KRUH_S sekund)
+      var u = m * 60 / KRUH_S * 2 * Math.PI;
+      x = zastavka.x + KRUH_M * Math.cos(u);
+      y = zastavka.y + KRUH_M * Math.sin(u);
+      dx = -Math.sin(u);
+      dy = Math.cos(u);
+    }
+    return { x: x, y: y, dx: dx, dy: dy, index: i, ulice: trasa.ulice[c[3]] || trasa.ulice[a[3]] || '', zastavka: zastavka };
   }
 
   // ---------- Kreslení ----------
@@ -335,7 +344,7 @@
         var minut = Math.min(60, (t - PRILET) / 60000);
         var q = nadBrnem(minut);
         MESTO.cil.style.display = 'none';
-        if (vBrne) ukazLetadlo(MESTO, q.x, q.y, Math.abs(q.dx) > 0.5 ? q.dx : 0);
+        if (vBrne) ukazLetadlo(MESTO, q.x, q.y, q.zastavka || Math.abs(q.dx) > 0.5 ? q.dx : 0);
         else MESTO.letadlo.style.display = 'none';
         MESTO.stopa.setAttribute('d', stopaBrno(q));
         nakresliMista(MESTO, trasa.zastavky.map(function (r) { return { x: r.x, y: r.y, nazev: r.nazev, hotovo: minut * 10 >= r.od }; }));
@@ -355,7 +364,7 @@
         var q2 = nadBrnem((t - PRILET) / 60000);
         if (q2.zastavka) {
           nastavText(stav, 'Ježíšek rozváží dárky v Brně: ' + q2.zastavka.nazev + '. Konec rozvozu za ' + hodinyAMinuty(ODLET - t) + '.');
-          nastavText(udaje.rychlost, '0 km/h');
+          nastavText(udaje.rychlost, cislo(2 * Math.PI * KRUH_M / KRUH_S * 3.6) + ' km/h');
           nastavText(udaje.vyska, cislo(28 + 2 * Math.sin(t / 3000)) + ' m');
         } else {
           nastavText(stav, 'Saně letí nad Brnem' + (q2.ulice ? ': ' + q2.ulice : '') + '. Konec rozvozu za ' + hodinyAMinuty(ODLET - t) + '.');
@@ -378,9 +387,10 @@
           nastavText(stav, 'Saně letí ' + ted[5] + ' ' + dalsi[6] + ' (přílet v ' + cas2(prilet(dalsi)) + ').' + km + doBrna +
                      (t >= ODLET ? ' Dárky v Brně jsou rozvezené.' : ''));
         }
+        // na zastávce saně krouží nad městem: kurz se otáčí jednou za 2 minuty
         nastavText(udaje.vyska, s.zastavka ? '300 m' : cislo(10700 + 40 * Math.sin(t / 20000)) + ' m');
-        nastavText(udaje.rychlost, cislo(s.rychlost) + ' km/h');
-        nastavText(udaje.kurz, s.zastavka ? '—' : Math.round(s.kurz) + '°');
+        nastavText(udaje.rychlost, s.zastavka ? '40 km/h' : cislo(s.rychlost) + ' km/h');
+        nastavText(udaje.kurz, Math.round(s.zastavka ? (t / 120000 * 360 + 90) % 360 : s.kurz) + '°');
       }
     }
     beh = requestAnimationFrame(snimek);
