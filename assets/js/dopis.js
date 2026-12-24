@@ -178,11 +178,17 @@
     oznam('');
   }
 
-  sane.addEventListener('click', function () {
+  function otevriDopis() {
     if (!odesila) ukazFormular();
     otevreno = Date.now();
     okno.showModal();
     nactiTurnstile();
+  }
+  H.dopis = { otevri: otevriDopis };
+  // na Štědrý den saně otevřou Radar Ježíškových saní (assets/js/radar.js), dopis jde napsat z něj
+  sane.addEventListener('click', function () {
+    if (H.radar && H.radar.otevri) H.radar.otevri();
+    else otevriDopis();
   });
   okno.querySelector('.karta__zavrit').addEventListener('click', function () { okno.close(); });
   okno.addEventListener('click', function (e) { if (e.target === okno) okno.close(); });

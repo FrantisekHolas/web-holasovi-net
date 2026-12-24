@@ -113,6 +113,15 @@ Ve vánočním motivu a na Věrčiny narozeniny (do Štědrého dne, `dopis.do` 
 2. [Formspree](https://formspree.io) → nový formulář s cílovou adresou jezisek@holasovi.net; v nastavení formuláře **Restrict to domain** `holasovi.net` a v části **CAPTCHA** zvolit Cloudflare Turnstile a vložit Secret key.
 3. Do `motivy.js` (`dopis`) doplnit `formspree` (ID z adresy `formspree.io/f/<ID>`) a `turnstile` (Site key). Dokud jsou prázdné, saně ani okno se neukážou.
 
+## Radar Ježíškových saní
+
+Jen na Štědrý den (český čas) otevřou saně v malbě místo dopisu **Radar Ježíškových saní**, legrační obdobu sledování letů (let SANTA1, volací znak HOHOHO):
+- do 18:00 saně letí ze Severního pólu přes Laponsko, Stockholm, Kodaň, Berlín a Prahu do Brna (odpočet, vzdálenost, výška, rychlost); z radaru jde ještě napsat dopis,
+- 18–19 h létají saně ulicemi Brna: Voříškova, Mendlovo náměstí, Špilberk, Petrov, Zelný trh, Hlavní nádraží, náměstí Svobody, Moravské náměstí, Lužánky, Břenkova a Slezákova; na zastávkách „rozvážejí dárky“,
+- po 19:00 jsou dárky rozvezené a saně letí zpět na Severní pól (na mapě celá trasa).
+
+Mapa `assets/img/radar/brno.svg` a trasa `assets/js/radar-trasa.js` jsou přímo na webu (žádná mapová služba se nevolá) a načtou se až po otevření radaru. Připravuje je `python3 nastroje/radar-mapa.py` z dat OpenStreetMap (© přispěvatelé OpenStreetMap, licence ODbL, uvedeno na mapě); zastávky a časy jsou na začátku skriptu. Vyzkoušení: `holasovi.net/?datum=2026-12-24T18:20`.
+
 ## Jak web funguje
 
 Statický web bez sestavování: HTML, CSS a malý skript. Nepoužívá cookies, měření návštěvnosti ani externí služby, písma jsou uložená přímo na webu. Jedinou výjimkou je Dopis Ježíškovi (níže): služby Formspree a Cloudflare Turnstile se načtou až po klepnutí na saně.
@@ -139,6 +148,9 @@ assets/js/obdobi.js     výběr motivu podle data (rovnodennosti, Velikonoce)
 assets/js/ohnostroj.js  ohňostroj pro Silvestr a Nový rok
 assets/js/strom.js      lístky a karta s kontaktem
 assets/js/dopis.js      Dopis Ježíškovi (saně v adventní malbě)
+assets/js/radar.js      Radar Ježíškových saní (jen 24. 12.)
+assets/js/radar-trasa.js  trasa saní nad Brnem (připraví nastroje/radar-mapa.py)
+assets/img/radar/brno.svg noční mapa Brna pro radar (z OpenStreetMap)
 assets/img/motivy/      malby stromu a pozadí pro jednotlivé motivy
 assets/img/nahled.jpg   náhled pro sdílení odkazu
 assets/fonts/           písma Cinzel, Cinzel Decorative a EB Garamond
@@ -147,6 +159,7 @@ vera-profil-06635971/       podnikatelský profil Věrky (cs, en/, de/)
 assets/profil/              společný vzhled, skript a písmo Inter profilů
 nastroje/priprav-motiv.py  příprava maleb nového motivu (není součástí webu)
 nastroje/profily.py        generátor podnikatelských profilů (není součástí webu)
+nastroje/radar-mapa.py     mapa a trasa pro Radar Ježíškových saní (není součástí webu)
 .github/workflows/zverejneni.yml  zveřejnění webu na GitHub Pages (jen soubory webu)
 ```
 
@@ -184,3 +197,4 @@ Stávající záznamy pro `frantisek.holasovi.net` a pro e-mail (MX) nechte beze
 
 - Malby stromu byly vytvořeny v Google Gemini podle zadání rodiny.
 - Písma Cinzel, Cinzel Decorative, EB Garamond a Inter (podnikatelský profil) jsou šířena pod licencí [SIL Open Font License 1.1](https://openfontlicense.org).
+- Mapa Radaru Ježíškových saní: © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright), data pod licencí [ODbL](https://opendatacommons.org/licenses/odbl/).
