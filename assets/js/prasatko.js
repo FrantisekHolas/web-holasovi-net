@@ -1,6 +1,6 @@
 /*
   Zlaté prasátko: na Štědrý den od 16:00 (český čas, za tmy) se v zasněžené krajině vánoční malby
-  objeví zlaté prasátko. Kdo vydrží celý den do večeře nejíst, ten ho podle tradice uvidí.
+  objeví zlaté prasátko. Kdo na Štědrý den moc nejí a nechá si chuť na večeři, ten ho podle tradice uvidí.
   Klepnutí na prasátko otevře kartičku s přáním.
   Poloha v malbě: [vlevo, nahoře, šířka, výška] v procentech malby pro čtverec, výšku a panorama.
   Vyzkoušení: holasovi.net/?datum=2026-12-24T16:00
@@ -76,7 +76,7 @@
       '<button class="karta__zavrit" type="button" aria-label="Zavřít"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
       '<h2 id="prasatko-nadpis">Zlaté prasátko</h2>' +
       '<div class="prasatko-karta__obrazek">' + OBRAZEK.replace('prasatko-zlato', 'prasatko-zlato-2').replace('url(#prasatko-zlato)', 'url(#prasatko-zlato-2)') + '</div>' +
-      '<p>Kdo na Štědrý den vydrží až do večeře nejíst, uvidí zlaté prasátko. Tobě se to povedlo!</p>' +
+      '<p>Kdo na Štědrý den moc nejí a nechá si chuť na slavnostní večeři, uvidí zlaté prasátko. Tobě se to povedlo!</p>' +
       '<p>Ať tě štěstí provází celý příští rok. Veselé Vánoce!</p>' +
     '</div>';
   document.body.appendChild(karta);
