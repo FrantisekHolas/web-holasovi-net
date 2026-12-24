@@ -122,7 +122,7 @@ Jen na Štědrý den (český čas) otevřou saně v malbě místo dopisu **Rada
 
 Radar má dvě mapy (přepínač Svět / Brno, mezi 18 a 19 h se sám ukáže Brno). Mapy jsou přímo na webu (žádná mapová služba se nevolá) a načtou se až po otevření radaru: `assets/img/radar/brno.svg` z dat OpenStreetMap (© přispěvatelé OpenStreetMap, licence ODbL, uvedeno na mapě) a tečková mapa světa `assets/img/radar/svet.svg` z pevniny Natural Earth (volné dílo, přes `my-homepage/data/mapa.js`). Obě i trasu `assets/js/radar-trasa.js` připraví `python3 nastroje/radar-mapa.py [složka] [my-homepage/data/mapa.js]`; zastávky a časy v Brně jsou na začátku skriptu.
 
-**Zlaté prasátko** (`assets/js/prasatko.js`): na Štědrý den od 16:00 se v zasněžené krajině vánoční malby objeví zlaté prasátko; po klepnutí kartička s přáním.
+**Zlaté prasátko** (`assets/js/prasatko.js`, obrázek `assets/img/prasatko.webp` s průhledným pozadím): na Štědrý den od 16:00 se v zasněžené krajině vánoční malby objeví zlaté prasátko; po klepnutí kartička s přáním.
 
 Vyzkoušení (hodiny webu běží od zadaného okamžiku, jen na tomto zařízení): `holasovi.net/?datum=2026-12-24T14:00`, `?datum=2026-12-24T18:20`, `?datum=2026-12-24T19:30`. Když doma Ježíšek přijde jindy, stačí v tu chvíli otevřít `holasovi.net/?datum=2026-12-24T18:00` a saně vyletí nad Brno hned.
 
