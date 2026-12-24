@@ -115,10 +115,10 @@ Ve vánočním motivu a na Věrčiny narozeniny (do Štědrého dne, `dopis.do` 
 
 ## Radar Ježíškových saní a zlaté prasátko
 
-Jen na Štědrý den (český čas) otevřou saně v malbě místo dopisu **Radar Ježíškových saní**, legrační obdobu sledování letů (let SANTA1, volací znak HOHOHO). Ježíšek chodí za tmy, a tak letí od východu na západ a je vždy tam, kde je právě kolem 18:00 místního času (tabulka `CESTA` v `assets/js/radar.js`, časy v českém čase):
-- 3:00 odlet ze Severního pólu, pak Vánoční ostrov (5:00), Auckland, Sydney, Tokio, Peking, Bangkok, Dillí, Dubaj, Istanbul a Athény (17:00); do 18:00 jde z radaru ještě napsat dopis,
+Jen na Štědrý den (český čas) otevřou saně v malbě místo dopisu **Radar Ježíškových saní**, legrační obdobu sledování letů (let SANTA1, volací znak HOHOHO). Ježíšek chodí za tmy, a tak letí od východu na západ a je vždy tam, kde je právě kolem 18:00 místního času (tabulka `ZASTAVKY` v `assets/js/radar.js`, časy v českém čase; mezi zastávkami letí po plynulých obloucích):
+- 3:00 odlet ze Severního pólu, pak kličkuje po obloucích od severu k jihu: Vánoční ostrov (5:00), Auckland, Sydney, Tokio, Jakutsk, Peking, Singapur, Bangkok, Novosibirsk, Dillí, Maledivy, Dubaj, Moskva, Nairobi a Kapské Město (17:00); do 18:00 jde z radaru ještě napsat dopis,
 - 18–19 h létají saně ulicemi Brna: Voříškova, Mendlovo náměstí, Špilberk, Petrov, Zelný trh, Hlavní nádraží, náměstí Svobody, Moravské náměstí, Lužánky, Břenkova a Slezákova; na zastávkách „rozvážejí dárky“,
-- pak Londýn (19:45), Rio de Janeiro (22:00) a New York (24:00).
+- pak Lagos (19:45), Londýn, Reykjavík, Rio de Janeiro (22:30) a New York (24:00).
 
 Radar má dvě mapy (přepínač Svět / Brno, mezi 18 a 19 h se sám ukáže Brno). Mapy jsou přímo na webu (žádná mapová služba se nevolá) a načtou se až po otevření radaru: `assets/img/radar/brno.svg` z dat OpenStreetMap (© přispěvatelé OpenStreetMap, licence ODbL, uvedeno na mapě) a tečková mapa světa `assets/img/radar/svet.svg` z pevniny Natural Earth (volné dílo, přes `my-homepage/data/mapa.js`). Obě i trasu `assets/js/radar-trasa.js` připraví `python3 nastroje/radar-mapa.py [složka] [my-homepage/data/mapa.js]`; zastávky a časy v Brně jsou na začátku skriptu.
 

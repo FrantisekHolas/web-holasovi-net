@@ -3,9 +3,10 @@
   Ježíšek chodí za tmy, a tak letí od východu na západ a je vždy tam, kde je právě kolem 18:00
   místního času (tabulka CESTA, časy v českém čase):
     3:00        odlet ze Severního pólu
-    5:00–17:00  Vánoční ostrov, Auckland, Sydney, Tokio, Peking, Bangkok, Dillí, Dubaj, Istanbul, Athény
+    5:00–17:00  kličkuje od severu k jihu: Vánoční ostrov, Auckland, Sydney, Tokio, Jakutsk, Peking,
+                Singapur, Bangkok, Novosibirsk, Dillí, Maledivy, Dubaj, Moskva, Nairobi, Kapské Město
     18–19 h     let ulicemi Brna (trasa assets/js/radar-trasa.js na mapě assets/img/radar/brno.svg)
-    19:45–24:00 Londýn, Rio de Janeiro, New York
+    19:45–24:00 Lagos, Londýn, Reykjavík, Rio de Janeiro, New York
   Mapy jsou přímo na webu: Brno z dat © přispěvatelé OpenStreetMap (ODbL), svět z Natural Earth
   (volné dílo); připravuje je nastroje/radar-mapa.py. Načtou se až po otevření radaru.
   Vyzkoušení: holasovi.net/?datum=2026-12-24T18:20 (hodiny běží od zadaného okamžiku)
@@ -26,25 +27,44 @@
   var HODINA = 3600000;
   var BRNO = [49.20, 16.61];
 
-  // [od, do (hodiny českého času), šířka, délka, název, „z …“, „do …“, „v …“]
-  var CESTA = [
-    [0,     3,     90,     -157.4, 'Severní pól',     'ze Severního pólu',    'na Severní pól',    'na Severním pólu'],
-    [4.9,   5.1,   1.87,   -157.4, 'Vánoční ostrov',  'z Vánočního ostrova',  'na Vánoční ostrov', 'na Vánočním ostrově'],
-    [5.9,   6.1,   -36.85, 174.76, 'Auckland',        'z Aucklandu',          'do Aucklandu',      'v Aucklandu'],
-    [7.9,   8.1,   -33.87, 151.21, 'Sydney',          'ze Sydney',            'do Sydney',         'v Sydney'],
-    [9.9,   10.1,  35.68,  139.69, 'Tokio',           'z Tokia',              'do Tokia',          'v Tokiu'],
-    [10.9,  11.1,  39.90,  116.40, 'Peking',          'z Pekingu',            'do Pekingu',        'v Pekingu'],
-    [11.9,  12.1,  13.75,  100.50, 'Bangkok',         'z Bangkoku',           'do Bangkoku',       'v Bangkoku'],
-    [13.4,  13.6,  28.61,  77.21,  'Dillí',           'z Dillí',              'do Dillí',          'v Dillí'],
-    [14.9,  15.1,  25.20,  55.27,  'Dubaj',           'z Dubaje',             'do Dubaje',         'v Dubaji'],
-    [15.9,  16.1,  41.01,  28.98,  'Istanbul',        'z Istanbulu',          'do Istanbulu',      'v Istanbulu'],
-    [16.9,  17.1,  37.98,  23.73,  'Athény',          'z Athén',              'do Athén',          'v Athénách'],
-    [18,    19,    BRNO[0], BRNO[1], 'Brno',          'z Brna',               'do Brna',           'v Brně'],
-    [19.65, 19.85, 51.51,  -0.13,  'Londýn',          'z Londýna',            'do Londýna',        'v Londýně'],
-    [21.9,  22.1,  -22.91, -43.17, 'Rio de Janeiro',  'z Ria de Janeiro',     'do Ria de Janeiro', 'v Riu de Janeiro'],
-    [23.9,  24.5,  40.71,  -74.01, 'New York',        'z New Yorku',          'do New Yorku',      'v New Yorku']
+  // Zastávky: [čas (hodina českého času), šířka, délka, název, „z …“, „do …“, „v …“].
+  // Saně kličkují od severu k jihu a zpět (Rusko, Austrálie, Indie, Afrika, Island, Brazílie)
+  // a mezi zastávkami letí po plynulých obloucích (křivka Catmull-Rom), ne po přímkách.
+  var ZASTAVKY = [
+    [3,     90,     -170,   'Severní pól',     'ze Severního pólu',    'na Severní pól',    'na Severním pólu'],
+    [5,     1.87,   -157.4, 'Vánoční ostrov',  'z Vánočního ostrova',  'na Vánoční ostrov', 'na Vánočním ostrově'],
+    [6,     -36.85, 174.76, 'Auckland',        'z Aucklandu',          'do Aucklandu',      'v Aucklandu'],
+    [7.5,   -33.87, 151.21, 'Sydney',          'ze Sydney',            'do Sydney',         'v Sydney'],
+    [9,     35.68,  139.69, 'Tokio',           'z Tokia',              'do Tokia',          'v Tokiu'],
+    [10,    62.03,  129.73, 'Jakutsk',         'z Jakutska',           'do Jakutska',       'v Jakutsku'],
+    [10.75, 39.90,  116.40, 'Peking',          'z Pekingu',            'do Pekingu',        'v Pekingu'],
+    [11.75, 1.35,   103.82, 'Singapur',        'ze Singapuru',         'do Singapuru',      'v Singapuru'],
+    [12.25, 13.75,  100.50, 'Bangkok',         'z Bangkoku',           'do Bangkoku',       'v Bangkoku'],
+    [13,    55.03,  82.92,  'Novosibirsk',     'z Novosibirsku',       'do Novosibirsku',   'v Novosibirsku'],
+    [13.75, 28.61,  77.21,  'Dillí',           'z Dillí',              'do Dillí',          'v Dillí'],
+    [14.5,  4.18,   73.51,  'Maledivy',        'z Malediv',            'na Maledivy',       'na Maledivách'],
+    [15,    25.20,  55.27,  'Dubaj',           'z Dubaje',             'do Dubaje',         'v Dubaji'],
+    [15.75, 55.76,  37.62,  'Moskva',          'z Moskvy',             'do Moskvy',         'v Moskvě'],
+    [16.5,  -1.29,  36.82,  'Nairobi',         'z Nairobi',            'do Nairobi',        'v Nairobi'],
+    [17,    -33.92, 18.42,  'Kapské Město',    'z Kapského Města',     'do Kapského Města', 'v Kapském Městě'],
+    [18,    BRNO[0], BRNO[1], 'Brno',          'z Brna',               'do Brna',           'v Brně'],
+    [19.75, 6.52,   3.38,   'Lagos',           'z Lagosu',             'do Lagosu',         'v Lagosu'],
+    [20.5,  51.51,  -0.13,  'Londýn',          'z Londýna',            'do Londýna',        'v Londýně'],
+    [21,    64.15,  -21.94, 'Reykjavík',       'z Reykjavíku',         'do Reykjavíku',     'v Reykjavíku'],
+    [22.5,  -22.91, -43.17, 'Rio de Janeiro',  'z Ria de Janeiro',     'do Ria de Janeiro', 'v Riu de Janeiro'],
+    [24,    40.71,  -74.01, 'New York',        'z New Yorku',          'do New Yorku',      'v New Yorku']
   ];
-  var I_BRNO = 11;
+  var STANI = 0.08;   // na každé zastávce saně krouží ± 5 minut kolem plánovaného času
+  // CESTA: [od, do, šířka, délka, název, „z …“, „do …“, „v …“, plánovaný čas]
+  var CESTA = ZASTAVKY.map(function (z, i) {
+    var od = z[0] - STANI, doo = z[0] + STANI;
+    if (i === 0) { od = 0; doo = z[0]; }
+    if (z[3] === 'Brno') { od = 18; doo = 19; }
+    if (i === ZASTAVKY.length - 1) doo = 24.5;
+    return [od, doo, z[1], z[2], z[3], z[4], z[5], z[6], z[0]];
+  });
+  var I_BRNO = 0;
+  while (CESTA[I_BRNO][4] !== 'Brno') I_BRNO++;
   var PRILET = cas(18);
   var KRUH_M = 25, KRUH_S = 40;   // kroužení nad zastávkou v Brně: poloměr v metrech, sekund na kruh
   var ODLET = cas(19);
@@ -172,24 +192,46 @@
   function delka(a, b) { var d = b - a; while (d > 180) d -= 360; while (d < -180) d += 360; return d; }
   function normal(l) { while (l >= 180) l -= 360; while (l < -180) l += 360; return l; }
   function bod(i) { return [CESTA[i][2], CESTA[i][3]]; }
-  function prilet(c) { return c[4] === 'Brno' ? 18 : c[0] + 0.1; }   // plánovaný čas zastávky
+  function prilet(c) { return c[8]; }   // plánovaný čas zastávky
 
-  // poloha na cestě kolem světa v hodině h: { lat, lon, i (poslední navštívené místo), zastavka, kurz, rychlost }
+  // body trasy v rovině mapy světa (x = (délka + 180) × 10, y = (90 − šířka) × 10), délka bez skoků přes datovou hranici
+  var BODY = [];
+  (function () {
+    var lon = CESTA[0][3];
+    CESTA.forEach(function (c, i) { if (i) lon += delka(CESTA[i - 1][3], c[3]); BODY.push([(lon + 180) * 10, (90 - c[2]) * 10]); });
+  })();
+  // oblouk mezi zastávkami i a i + 1 (Catmull-Rom), f od 0 do 1
+  function oblouk(i, f) {
+    var p0 = BODY[Math.max(0, i - 1)], p1 = BODY[i], p2 = BODY[i + 1], p3 = BODY[Math.min(BODY.length - 1, i + 2)];
+    var f2 = f * f, f3 = f2 * f;
+    return [0, 1].map(function (k) {
+      return 0.5 * (2 * p1[k] + (p2[k] - p0[k]) * f + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * f2 + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * f3);
+    });
+  }
+  function naSouradnice(p) { return [Math.max(-89.9, Math.min(90, 90 - p[1] / 10)), normal(p[0] / 10 - 180)]; }
+  function useku(i) { return CESTA[i + 1][0] - CESTA[i][1]; }   // hodin letu mezi zastávkami i a i + 1
+
+  // poloha na cestě kolem světa v hodině h: { lat, lon, x, y, dx, i (poslední navštívené místo), zastavka, kurz, rychlost }
   function kolemSveta(h) {
     var i = 0;
     while (i < CESTA.length - 1 && h >= CESTA[i + 1][0]) i++;
     var a = CESTA[i];
-    if (h <= a[1] || i === CESTA.length - 1) return { lat: a[2], lon: a[3], i: i, zastavka: true, kurz: 0, rychlost: 0 };
-    var b = CESTA[i + 1];
-    var f = (h - a[1]) / (b[0] - a[1]);
-    var dl = delka(a[3], b[3]);
+    if (h <= a[1] || i === CESTA.length - 1) {
+      return { lat: a[2], lon: a[3], x: svetXY(a[2], a[3])[0], y: svetXY(a[2], a[3])[1], dx: 0, i: i, zastavka: true, kurz: 0, rychlost: 0 };
+    }
+    var f = (h - a[1]) / useku(i);
+    var df = (1 / 60) / useku(i);
+    var p = oblouk(i, f), q = oblouk(i, Math.min(1, f + df));
+    if (f + df > 1) { p = oblouk(i, 1 - df); q = oblouk(i, 1); }
+    var ted = naSouradnice(oblouk(i, f)), za = naSouradnice(q), pred = naSouradnice(p);
+    var xy = svetXY(ted[0], ted[1]);
     return {
-      lat: a[2] + (b[2] - a[2]) * f, lon: normal(a[3] + dl * f), i: i, zastavka: false,
-      kurz: kurzZeSouradnic(bod(i), bod(i + 1)),
-      rychlost: vzdalenostKm(bod(i), bod(i + 1)) / (b[0] - a[1])
+      lat: ted[0], lon: ted[1], x: xy[0], y: xy[1], dx: q[0] - p[0], i: i, zastavka: false,
+      kurz: kurzZeSouradnic(pred, za),
+      rychlost: vzdalenostKm(pred, za) * 60
     };
   }
-  function svetXY(lat, lon) { return [(lon + 180) * 10, (90 - lat) * 10]; }
+  function svetXY(lat, lon) { return [(normal(lon) + 180) * 10, (90 - lat) * 10]; }
 
   // poloha nad Brnem v minutě m od 18:00
   function nadBrnem(m) {
@@ -259,20 +301,15 @@
   // stopa kolem světa od odletu do hodiny h (při přechodu přes datovou hranici se čára přeruší)
   function stopaSvet(h) {
     var d = '', px = null;
-    function pridej(lat, lon) {
-      var p = svetXY(lat, lon);
-      d += (px === null || Math.abs(p[0] - px) > 1800 ? 'M' : 'L') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
-      px = p[0];
+    function pridej(p) {
+      var x = ((p[0] % 3600) + 3600) % 3600;
+      d += (px === null || Math.abs(x - px) > 1800 ? 'M' : 'L') + x.toFixed(1) + ' ' + p[1].toFixed(1);
+      px = x;
     }
     for (var i = 0; i < CESTA.length - 1; i++) {
-      var a = CESTA[i], b = CESTA[i + 1];
-      if (h <= a[1]) break;
-      var konec = Math.min(1, (h - a[1]) / (b[0] - a[1]));
-      var dl = delka(a[3], b[3]);
-      for (var k = 0; k <= 24; k++) {
-        var f = konec * k / 24;
-        pridej(a[2] + (b[2] - a[2]) * f, normal(a[3] + dl * f));
-      }
+      if (h <= CESTA[i][1]) break;
+      var konec = Math.min(1, (h - CESTA[i][1]) / useku(i));
+      for (var k = 0; k <= 40; k++) pridej(oblouk(i, konec * k / 40));
       if (konec < 1) break;
     }
     return d;
@@ -319,14 +356,14 @@
         var p = svetXY(c[2], c[3]);
         return { x: p[0], y: p[1], nazev: c[4], hotovo: h >= c[0] };
       });
-      var pol = svetXY(90, -157.4);
+      var pol = svetXY(90, CESTA[0][3]);
       mista.unshift({ x: pol[0], y: pol[1] + 4, nazev: 'Severní pól', hotovo: true });
       nakresliMista(SVET, mista);
       SVET.stopa.setAttribute('d', stopaSvet(h));
-      var p = svetXY(s.lat, s.lon);
-      if (vBrne) { var b = svetXY(BRNO[0], BRNO[1]); p = b; }
+      var p = [s.x, s.y];
+      if (vBrne) p = svetXY(BRNO[0], BRNO[1]);
       if (h < 3) SVET.letadlo.style.display = 'none';
-      else ukazLetadlo(SVET, p[0], p[1], s.zastavka ? 0 : -1);
+      else ukazLetadlo(SVET, p[0], p[1], s.zastavka ? 0 : s.dx);
       if (t < PRILET) { var c2 = svetXY(BRNO[0], BRNO[1]); ukazCil(SVET, c2[0], c2[1], 'Brno 18:00'); }
       else SVET.cil.style.display = 'none';
       umisti(SVET, p[0], p[1]);
@@ -396,9 +433,18 @@
     beh = requestAnimationFrame(snimek);
   }
 
+  // zbývající vzdálenost do Brna po obloucích trasy
   function zbyvaDoBrna(s) {
-    var km = vzdalenostKm([s.lat, s.lon], bod(s.i + 1));
-    for (var j = s.i + 1; j < I_BRNO; j++) km += vzdalenostKm(bod(j), bod(j + 1));
+    var km = 0, posl = [s.lat, s.lon];
+    for (var j = s.i; j < I_BRNO; j++) {
+      var od = j === s.i && !s.zastavka ? (H.ted() - cas(0)) / HODINA - CESTA[j][1] : 0;
+      var f0 = Math.max(0, Math.min(1, od / useku(j)));
+      for (var k = 1; k <= 30; k++) {
+        var b = naSouradnice(oblouk(j, f0 + (1 - f0) * k / 30));
+        km += vzdalenostKm(posl, b);
+        posl = b;
+      }
+    }
     return km;
   }
 
