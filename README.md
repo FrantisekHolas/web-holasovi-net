@@ -113,14 +113,18 @@ Ve vánočním motivu a na Věrčiny narozeniny (do Štědrého dne, `dopis.do` 
 2. [Formspree](https://formspree.io) → nový formulář s cílovou adresou jezisek@holasovi.net; v nastavení formuláře **Restrict to domain** `holasovi.net` a v části **CAPTCHA** zvolit Cloudflare Turnstile a vložit Secret key.
 3. Do `motivy.js` (`dopis`) doplnit `formspree` (ID z adresy `formspree.io/f/<ID>`) a `turnstile` (Site key). Dokud jsou prázdné, saně ani okno se neukážou.
 
-## Radar Ježíškových saní
+## Radar Ježíškových saní a zlaté prasátko
 
-Jen na Štědrý den (český čas) otevřou saně v malbě místo dopisu **Radar Ježíškových saní**, legrační obdobu sledování letů (let SANTA1, volací znak HOHOHO):
-- do 18:00 saně letí ze Severního pólu přes Laponsko, Stockholm, Kodaň, Berlín a Prahu do Brna (odpočet, vzdálenost, výška, rychlost); z radaru jde ještě napsat dopis,
+Jen na Štědrý den (český čas) otevřou saně v malbě místo dopisu **Radar Ježíškových saní**, legrační obdobu sledování letů (let SANTA1, volací znak HOHOHO). Ježíšek chodí za tmy, a tak letí od východu na západ a je vždy tam, kde je právě kolem 18:00 místního času (tabulka `CESTA` v `assets/js/radar.js`, časy v českém čase):
+- 3:00 odlet ze Severního pólu, pak Vánoční ostrov (5:00), Auckland, Sydney, Tokio, Peking, Bangkok, Dillí, Dubaj, Istanbul a Athény (17:00); do 18:00 jde z radaru ještě napsat dopis,
 - 18–19 h létají saně ulicemi Brna: Voříškova, Mendlovo náměstí, Špilberk, Petrov, Zelný trh, Hlavní nádraží, náměstí Svobody, Moravské náměstí, Lužánky, Břenkova a Slezákova; na zastávkách „rozvážejí dárky“,
-- po 19:00 jsou dárky rozvezené a saně letí zpět na Severní pól (na mapě celá trasa).
+- pak Londýn (19:45), Rio de Janeiro (22:00) a New York (24:00).
 
-Mapa `assets/img/radar/brno.svg` a trasa `assets/js/radar-trasa.js` jsou přímo na webu (žádná mapová služba se nevolá) a načtou se až po otevření radaru. Připravuje je `python3 nastroje/radar-mapa.py` z dat OpenStreetMap (© přispěvatelé OpenStreetMap, licence ODbL, uvedeno na mapě); zastávky a časy jsou na začátku skriptu. Vyzkoušení: `holasovi.net/?datum=2026-12-24T18:20`.
+Radar má dvě mapy (přepínač Svět / Brno, mezi 18 a 19 h se sám ukáže Brno). Mapy jsou přímo na webu (žádná mapová služba se nevolá) a načtou se až po otevření radaru: `assets/img/radar/brno.svg` z dat OpenStreetMap (© přispěvatelé OpenStreetMap, licence ODbL, uvedeno na mapě) a tečková mapa světa `assets/img/radar/svet.svg` z pevniny Natural Earth (volné dílo, přes `my-homepage/data/mapa.js`). Obě i trasu `assets/js/radar-trasa.js` připraví `python3 nastroje/radar-mapa.py [složka] [my-homepage/data/mapa.js]`; zastávky a časy v Brně jsou na začátku skriptu.
+
+**Zlaté prasátko** (`assets/js/prasatko.js`): na Štědrý den od 16:00 se v zasněžené krajině vánoční malby objeví zlaté prasátko; po klepnutí kartička s přáním.
+
+Vyzkoušení (hodiny webu běží od zadaného okamžiku, jen na tomto zařízení): `holasovi.net/?datum=2026-12-24T14:00`, `?datum=2026-12-24T18:20`, `?datum=2026-12-24T19:30`. Když doma Ježíšek přijde jindy, stačí v tu chvíli otevřít `holasovi.net/?datum=2026-12-24T18:00` a saně vyletí nad Brno hned.
 
 ## Jak web funguje
 
@@ -149,8 +153,10 @@ assets/js/ohnostroj.js  ohňostroj pro Silvestr a Nový rok
 assets/js/strom.js      lístky a karta s kontaktem
 assets/js/dopis.js      Dopis Ježíškovi (saně v adventní malbě)
 assets/js/radar.js      Radar Ježíškových saní (jen 24. 12.)
+assets/js/prasatko.js   zlaté prasátko (24. 12. od 16:00)
 assets/js/radar-trasa.js  trasa saní nad Brnem (připraví nastroje/radar-mapa.py)
 assets/img/radar/brno.svg noční mapa Brna pro radar (z OpenStreetMap)
+assets/img/radar/svet.svg tečková mapa světa pro radar (Natural Earth)
 assets/img/motivy/      malby stromu a pozadí pro jednotlivé motivy
 assets/img/nahled.jpg   náhled pro sdílení odkazu
 assets/fonts/           písma Cinzel, Cinzel Decorative a EB Garamond
@@ -197,4 +203,4 @@ Stávající záznamy pro `frantisek.holasovi.net` a pro e-mail (MX) nechte beze
 
 - Malby stromu byly vytvořeny v Google Gemini podle zadání rodiny.
 - Písma Cinzel, Cinzel Decorative, EB Garamond a Inter (podnikatelský profil) jsou šířena pod licencí [SIL Open Font License 1.1](https://openfontlicense.org).
-- Mapa Radaru Ježíškových saní: © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright), data pod licencí [ODbL](https://opendatacommons.org/licenses/odbl/).
+- Mapa Radaru Ježíškových saní: © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright), data pod licencí [ODbL](https://opendatacommons.org/licenses/odbl/); mapa světa z pevniny [Natural Earth](https://www.naturalearthdata.com/) (volné dílo).

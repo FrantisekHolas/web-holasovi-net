@@ -130,6 +130,7 @@ body {
 .platno img:not([src]) { visibility: hidden; }
 .listek { left: var(--x-c); top: var(--y-c); }
 .sane { left: var(--sx-c); top: var(--sy-c); width: var(--sw-c); height: var(--sh-c); display: var(--sd-c, block); }
+.prasatko { left: var(--px-c); top: var(--py-c); width: var(--pw-c); height: var(--ph-c); display: var(--pd-c, block); }
 
 /* Mobily a tablety na výšku: malba na výšku vyplní celou obrazovku. */
 @media (max-aspect-ratio: 3/4) {
@@ -145,6 +146,7 @@ body {
   .platno img { -webkit-mask-image: none; mask-image: none; }
   .listek { left: var(--x-v); top: var(--y-v); }
   .sane { left: var(--sx-v); top: var(--sy-v); width: var(--sw-v); height: var(--sh-v); display: var(--sd-v, block); }
+  .prasatko { left: var(--px-v); top: var(--py-v); width: var(--pw-v); height: var(--ph-v); display: var(--pd-v, block); }
 }
 
 /* Ultraširoké monitory (21:9, 32:9): panorama přes celou obrazovku. */
@@ -162,6 +164,7 @@ body {
   .platno img { -webkit-mask-image: none; mask-image: none; }
   .listek { left: var(--x-p); top: var(--y-p); }
   .sane { left: var(--sx-p); top: var(--sy-p); width: var(--sw-p); height: var(--sh-p); display: var(--sd-p, block); }
+  .prasatko { left: var(--px-p); top: var(--py-p); width: var(--pw-p); height: var(--ph-p); display: var(--pd-p, block); }
 }
 
 /* ---------- Lístky s iniciálami ---------- */
@@ -535,6 +538,24 @@ button.listek:focus-visible .listek__jmeno { opacity: 1; }
 .radar__nos { fill: #ff3b30; }
 .radar__hlava { fill: #f3c9a0; }
 .radar__cepice { fill: #e53935; }
+.radar__prepinac { position: absolute; left: 10px; top: 10px; display: flex; border: 1px solid #3b5675; border-radius: 10px; overflow: hidden; }
+.radar__prepinac button {
+  min-width: 64px;
+  height: 38px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  background: rgba(13, 23, 38, 0.85);
+  color: #c9d8e8;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.radar__prepinac button + button { border-left: 1px solid #3b5675; }
+.radar__prepinac button[aria-pressed="true"] { background: #c99a3e; color: #1c1206; }
+.radar__prepinac button:focus-visible { outline: 3px solid var(--zlato); outline-offset: -3px; }
 .radar__ovladani { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; }
 .radar__zoom {
   width: 40px;
@@ -595,6 +616,30 @@ button.listek:focus-visible .listek__jmeno { opacity: 1; }
   .radar__stav { font-size: 17px; }
 }
 
+/* ---------- Zlaté prasátko (assets/js/prasatko.js, 24. 12. od 16:00) ---------- */
+.prasatko {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: prasatko-prichod 2.5s ease-out both;
+}
+.prasatko svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 6px rgba(255, 210, 90, 0.95)) drop-shadow(0 0 18px rgba(255, 190, 60, 0.6)); animation: prasatko-houpani 3s ease-in-out infinite; }
+.prasatko:focus-visible { outline: 3px solid #fff1c8; outline-offset: 2px; border-radius: 12px; }
+.prasatko__jiskra { fill: #fff6c8; transform-box: fill-box; transform-origin: center; animation: prasatko-jiskra 2.2s ease-in-out infinite; }
+.prasatko__jiskra:nth-of-type(2) { animation-delay: 0.7s; }
+.prasatko__jiskra:nth-of-type(3) { animation-delay: 1.4s; }
+@keyframes prasatko-prichod { 0% { opacity: 0; transform: scale(0.6); } 100% { opacity: 1; transform: none; } }
+@keyframes prasatko-houpani { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6%); } }
+@keyframes prasatko-jiskra { 0%, 100% { opacity: 0; transform: scale(0.3); } 50% { opacity: 1; transform: scale(1); } }
+.prasatko-karta .karta__obsah { align-items: center; text-align: center; }
+.prasatko-karta h2 { padding: 0 40px; }
+.prasatko-karta__obrazek { width: 150px; height: 108px; filter: drop-shadow(0 0 8px rgba(230, 170, 40, 0.8)); }
+.prasatko-karta p { margin: 0; font-size: 19px; line-height: 1.4; }
+
 /* ---------- Ohňostroj (motiv Silvestr a Nový rok, assets/js/ohnostroj.js) ---------- */
 .ohnostroj {
   position: absolute;
@@ -644,4 +689,5 @@ button.listek:focus-visible .listek__jmeno { opacity: 1; }
   .dopis__obalka { display: none; }
   .dopis__hvezda { animation: none; }
   .radar__ping, .radar__houpani { animation: none; }
+  .prasatko, .prasatko svg, .prasatko__jiskra { animation: none; }
 }

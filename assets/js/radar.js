@@ -1,11 +1,14 @@
 /*
   Radar Ježíškových saní: jen na Štědrý den (český čas) otevřou saně v malbě místo dopisu radar.
-    do 18:00   saně letí ze Severního pólu přes Evropu do Brna (tabulka CESTA)
-    18–19 h    saně létají ulicemi centra Brna a rozvážejí dárky (assets/js/radar-trasa.js)
-    po 19:00   dárky jsou rozvezené, saně letí zpět na Severní pól
-  Mapa (assets/img/radar/brno.svg) i trasa jsou přímo na webu, z dat © přispěvatelé OpenStreetMap
-  (ODbL); připravuje je nastroje/radar-mapa.py. Načtou se až po otevření radaru.
-  Vyzkoušení: holasovi.net/?datum=2026-12-24T18:20
+  Ježíšek chodí za tmy, a tak letí od východu na západ a je vždy tam, kde je právě kolem 18:00
+  místního času (tabulka CESTA, časy v českém čase):
+    3:00        odlet ze Severního pólu
+    5:00–17:00  Vánoční ostrov, Auckland, Sydney, Tokio, Peking, Bangkok, Dillí, Dubaj, Istanbul, Athény
+    18–19 h     let ulicemi Brna (trasa assets/js/radar-trasa.js na mapě assets/img/radar/brno.svg)
+    19:45–24:00 Londýn, Rio de Janeiro, New York
+  Mapy jsou přímo na webu: Brno z dat © přispěvatelé OpenStreetMap (ODbL), svět z Natural Earth
+  (volné dílo); připravuje je nastroje/radar-mapa.py. Načtou se až po otevření radaru.
+  Vyzkoušení: holasovi.net/?datum=2026-12-24T18:20 (hodiny běží od zadaného okamžiku)
 */
 (function () {
   'use strict';
@@ -16,31 +19,65 @@
   var dnes = H.kalendar.casVPraze(H.ted());
   if (dnes.mesic !== 12 || dnes.den !== 24) return;
 
-  function cas(h, m) { return H.kalendar.casZPrahy(dnes.rok, 12, 24, h, m || 0, 0); }
+  function cas(h) {
+    var hod = Math.floor(h), min = Math.round((h - hod) * 60);
+    return H.kalendar.casZPrahy(dnes.rok, 12, 24, hod, min, 0);
+  }
+  var HODINA = 3600000;
+  var BRNO = [49.20, 16.61];
+
+  // [od, do (hodiny českého času), šířka, délka, název, „z …“, „do …“, „v …“]
+  var CESTA = [
+    [0,     3,     90,     -157.4, 'Severní pól',     'ze Severního pólu',    'na Severní pól',    'na Severním pólu'],
+    [4.9,   5.1,   1.87,   -157.4, 'Vánoční ostrov',  'z Vánočního ostrova',  'na Vánoční ostrov', 'na Vánočním ostrově'],
+    [5.9,   6.1,   -36.85, 174.76, 'Auckland',        'z Aucklandu',          'do Aucklandu',      'v Aucklandu'],
+    [7.9,   8.1,   -33.87, 151.21, 'Sydney',          'ze Sydney',            'do Sydney',         'v Sydney'],
+    [9.9,   10.1,  35.68,  139.69, 'Tokio',           'z Tokia',              'do Tokia',          'v Tokiu'],
+    [10.9,  11.1,  39.90,  116.40, 'Peking',          'z Pekingu',            'do Pekingu',        'v Pekingu'],
+    [11.9,  12.1,  13.75,  100.50, 'Bangkok',         'z Bangkoku',           'do Bangkoku',       'v Bangkoku'],
+    [13.4,  13.6,  28.61,  77.21,  'Dillí',           'z Dillí',              'do Dillí',          'v Dillí'],
+    [14.9,  15.1,  25.20,  55.27,  'Dubaj',           'z Dubaje',             'do Dubaje',         'v Dubaji'],
+    [15.9,  16.1,  41.01,  28.98,  'Istanbul',        'z Istanbulu',          'do Istanbulu',      'v Istanbulu'],
+    [16.9,  17.1,  37.98,  23.73,  'Athény',          'z Athén',              'do Athén',          'v Athénách'],
+    [18,    19,    BRNO[0], BRNO[1], 'Brno',          'z Brna',               'do Brna',           'v Brně'],
+    [19.65, 19.85, 51.51,  -0.13,  'Londýn',          'z Londýna',            'do Londýna',        'v Londýně'],
+    [21.9,  22.1,  -22.91, -43.17, 'Rio de Janeiro',  'z Ria de Janeiro',     'do Ria de Janeiro', 'v Riu de Janeiro'],
+    [23.9,  24.5,  40.71,  -74.01, 'New York',        'z New Yorku',          'do New Yorku',      'v New Yorku']
+  ];
+  var I_BRNO = 11;
   var PRILET = cas(18);
   var ODLET = cas(19);
-  var MINUTA = 60000;
-
-  // Cesta ze Severního pólu: [hodina, šířka, délka, místo, nad čím saně letí po tomto bodu]
-  var CESTA = [
-    [0,    90,    0,     'Severní pól', 'nad Severním ledovým oceánem'],
-    [5,    66.50, 25.73, 'Laponsko',    'nad Finskem a Švédskem'],
-    [10,   59.33, 18.07, 'Stockholm',   'nad Baltským mořem'],
-    [13,   55.68, 12.57, 'Kodaň',       'nad Německem'],
-    [15.5, 52.52, 13.40, 'Berlín',      'nad Saskem a Čechami'],
-    [17,   50.08, 14.43, 'Praha',       'nad Vysočinou'],
-    [18,   49.20, 16.61, 'Brno',        'nad Brnem']
-  ];
 
   var trasa = null;       // window.HOLASOVI.radarTrasa po načtení
-  var meritko = 0.6;      // pixelů na metr mapy
-  var MERITKA = [0.12, 0.2, 0.3, 0.45, 0.6, 0.85, 1.2];
-  var celaMapa = false;   // po 19:00 je vidět celá mapa s trasou
-  var beh = 0;            // requestAnimationFrame
+  var scena = '';         // 'svet' nebo 'brno'
+  var rucne = false;      // návštěvník si přepnul mapu sám
+  var faze = '';
+  var beh = 0;
   var posledniText = 0;
 
   sane.setAttribute('aria-label', 'Kde jsou teď Ježíškovy saně?');
   sane.title = 'Kde jsou teď Ježíškovy saně?';
+
+  var IKONA =
+    '<g class="radar__px"><circle class="radar__ping" r="22"/><g class="radar__ikona"><g class="radar__houpani">' +
+      '<path class="radar__otez" d="M-14 3 L14 -3"/>' +
+      '<path class="radar__sob" d="M16 -4c3-2 8-2 11 0l2-4 1 1-1 4c2 0 3 1 3 3l-2 1-1-1-2 2v5h-2v-4h-6v4h-2v-5c-2-1-2-4-1-6z"/>' +
+      '<circle class="radar__nos" cx="33" cy="0" r="1.6"/>' +
+      '<path class="radar__paroh" d="M27 -8l-1-5M27 -10l2-3M30 -8l1-5M30 -10l-2-3"/>' +
+      '<path class="radar__telo" d="M-24 -2c0-4 2-6 6-6h3l3-6h4l1 6h4c3 0 4 2 3 5l-2 6h-20c-2 0-2-3-2-5z"/>' +
+      '<path class="radar__skluz" d="M-27 9h24c3 0 4-2 4-3"/>' +
+      '<circle class="radar__hlava" cx="-12" cy="-14" r="3"/>' +
+      '<path class="radar__cepice" d="M-15 -15l3-7 4 6z"/>' +
+    '</g></g></g>';
+  function vrstvaHtml(nazev) {
+    return '<div class="radar__svet" data-scena="' + nazev + '">' +
+      '<img class="radar__podklad" alt="" decoding="async">' +
+      '<svg class="radar__vrstva" xmlns="http://www.w3.org/2000/svg">' +
+        '<g class="radar__mista"></g><path class="radar__stopa" d=""/>' +
+        '<g class="radar__cil" style="display:none"><g class="radar__px"><circle class="radar__ping" r="18"/><circle r="6"/><text x="12" y="-10"></text></g></g>' +
+        '<g class="radar__letadlo" style="display:none">' + IKONA + '</g>' +
+      '</svg></div>';
+  }
 
   // ---------- Okno radaru (jen pevné texty) ----------
   var okno = document.createElement('dialog');
@@ -51,30 +88,16 @@
     '<div class="karta__obsah">' +
       '<button class="karta__zavrit" type="button" aria-label="Zavřít"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
       '<h2 id="radar-nadpis">Radar Ježíškových saní</h2>' +
-      '<div class="radar__mapa" aria-hidden="true">' +
-        '<div class="radar__svet">' +
-          '<img class="radar__podklad" alt="" width="8292" height="3981" decoding="async">' +
-          '<svg class="radar__vrstva" xmlns="http://www.w3.org/2000/svg">' +
-            '<g class="radar__mista"></g>' +
-            '<path class="radar__stopa" d=""/>' +
-            '<g class="radar__cil"><g class="radar__px"><circle class="radar__ping" r="18"/><circle r="6"/><text x="12" y="-10">Přílet v 18:00</text></g></g>' +
-            '<g class="radar__letadlo"><g class="radar__px"><circle class="radar__ping" r="22"/><g class="radar__ikona"><g class="radar__houpani">' +
-              '<path class="radar__otez" d="M-14 3 L14 -3"/>' +
-              '<path class="radar__sob" d="M16 -4c3-2 8-2 11 0l2-4 1 1-1 4c2 0 3 1 3 3l-2 1-1-1-2 2v5h-2v-4h-6v4h-2v-5c-2-1-2-4-1-6z"/>' +
-              '<circle class="radar__nos" cx="33" cy="0" r="1.6"/>' +
-              '<path class="radar__paroh" d="M27 -8l-1-5M27 -10l2-3M30 -8l1-5M30 -10l-2-3"/>' +
-              '<path class="radar__telo" d="M-24 -2c0-4 2-6 6-6h3l3-6h4l1 6h4c3 0 4 2 3 5l-2 6h-20c-2 0-2-3-2-5z"/>' +
-              '<path class="radar__skluz" d="M-27 9h24c3 0 4-2 4-3"/>' +
-              '<circle class="radar__hlava" cx="-12" cy="-14" r="3"/>' +
-              '<path class="radar__cepice" d="M-15 -15l3-7 4 6z"/>' +
-            '</g></g></g></g>' +
-          '</svg>' +
+      '<div class="radar__mapa">' +
+        vrstvaHtml('svet') + vrstvaHtml('brno') +
+        '<div class="radar__prepinac" role="group" aria-label="Mapa">' +
+          '<button type="button" data-scena="svet">Svět</button><button type="button" data-scena="brno">Brno</button>' +
         '</div>' +
         '<div class="radar__ovladani">' +
           '<button type="button" class="radar__zoom" data-krok="1" aria-label="Přiblížit">+</button>' +
           '<button type="button" class="radar__zoom" data-krok="-1" aria-label="Oddálit">−</button>' +
         '</div>' +
-        '<p class="radar__zdroj">© přispěvatelé <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>' +
+        '<p class="radar__zdroj"></p>' +
         '<p class="radar__nacitani">Načítám mapu…</p>' +
       '</div>' +
       '<div class="radar__let">' +
@@ -97,22 +120,33 @@
   document.body.appendChild(okno);
 
   var mapa = okno.querySelector('.radar__mapa');
-  var svet = okno.querySelector('.radar__svet');
-  var podklad = okno.querySelector('.radar__podklad');
-  var vrstva = okno.querySelector('.radar__vrstva');
-  var mista = okno.querySelector('.radar__mista');
-  var stopa = okno.querySelector('.radar__stopa');
-  var cil = okno.querySelector('.radar__cil');
-  var letadlo = okno.querySelector('.radar__letadlo');
-  var ikona = okno.querySelector('.radar__ikona');
-  var pxLetadlo = letadlo.querySelector('.radar__px');
-  var pxCil = cil.querySelector('.radar__px');
   var nacitani = okno.querySelector('.radar__nacitani');
+  var zdroj = okno.querySelector('.radar__zdroj');
   var pruh = okno.querySelector('.radar__pruh i');
   var stav = okno.querySelector('.radar__stav');
   var tlacitkoDopis = okno.querySelector('.radar__dopis');
   var udaje = {};
   Array.prototype.forEach.call(okno.querySelectorAll('[data-u]'), function (e) { udaje[e.getAttribute('data-u')] = e; });
+
+  function vrstva(nazev, sirka, vyska, meritka, src, popisZdroje) {
+    var koren = okno.querySelector('.radar__svet[data-scena="' + nazev + '"]');
+    return {
+      nazev: nazev, koren: koren, sirka: sirka, vyska: vyska, meritka: meritka, meritko: 0, src: src, zdroj: popisZdroje,
+      podklad: koren.querySelector('.radar__podklad'),
+      svg: koren.querySelector('.radar__vrstva'),
+      mista: koren.querySelector('.radar__mista'),
+      stopa: koren.querySelector('.radar__stopa'),
+      cil: koren.querySelector('.radar__cil'),
+      letadlo: koren.querySelector('.radar__letadlo'),
+      ikona: koren.querySelector('.radar__ikona'),
+      px: koren.querySelectorAll('.radar__px'),
+      smer: 1, nacteno: false
+    };
+  }
+  var SVET = vrstva('svet', 3600, 1470, null, 'assets/img/radar/svet.svg', 'Mapa: Natural Earth');
+  var MESTO = vrstva('brno', 8292, 3981, [0.12, 0.2, 0.3, 0.45, 0.6, 0.85, 1.2], 'assets/img/radar/brno.svg',
+                     '© přispěvatelé <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>');
+  [SVET, MESTO].forEach(function (v) { v.svg.setAttribute('viewBox', '0 0 ' + v.sirka + ' ' + v.vyska); });
 
   // ---------- Výpočty ----------
   function vzdalenostKm(a, b) {
@@ -128,210 +162,278 @@
     return (Math.atan2(y, x) / r + 360) % 360;
   }
   function hodinyAMinuty(ms) {
-    var m = Math.max(0, Math.ceil(ms / MINUTA));
+    var m = Math.max(0, Math.ceil(ms / 60000));
     var h = Math.floor(m / 60);
     return (h ? h + ' h ' : '') + (m % 60) + ' min';
   }
   function cislo(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
+  function cas2(h) { var hod = Math.floor(h), min = Math.round((h - hod) * 60); return hod + ':' + (min < 10 ? '0' : '') + min; }
+  function delka(a, b) { var d = b - a; while (d > 180) d -= 360; while (d < -180) d += 360; return d; }
+  function normal(l) { while (l >= 180) l -= 360; while (l < -180) l += 360; return l; }
+  function bod(i) { return [CESTA[i][2], CESTA[i][3]]; }
+  function prilet(c) { return c[4] === 'Brno' ? 18 : c[0] + 0.1; }   // plánovaný čas zastávky
 
-  // poloha na cestě přes Evropu: { bod: [šířka, délka], kurz, rychlost (km/h), nad, zbyvaKm }
-  function nadEvropou(t) {
-    var h = (t - cas(0)) / 3600000;
+  // poloha na cestě kolem světa v hodině h: { lat, lon, i (poslední navštívené místo), zastavka, kurz, rychlost }
+  function kolemSveta(h) {
     var i = 0;
-    while (i < CESTA.length - 2 && h >= CESTA[i + 1][0]) i++;
-    var a = CESTA[i], b = CESTA[i + 1];
-    var f = Math.min(1, Math.max(0, (h - a[0]) / (b[0] - a[0])));
-    var bod = [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
-    var zbyva = vzdalenostKm(bod, [b[1], b[2]]);
-    for (var j = i + 1; j < CESTA.length - 1; j++) zbyva += vzdalenostKm([CESTA[j][1], CESTA[j][2]], [CESTA[j + 1][1], CESTA[j + 1][2]]);
+    while (i < CESTA.length - 1 && h >= CESTA[i + 1][0]) i++;
+    var a = CESTA[i];
+    if (h <= a[1] || i === CESTA.length - 1) return { lat: a[2], lon: a[3], i: i, zastavka: true, kurz: 0, rychlost: 0 };
+    var b = CESTA[i + 1];
+    var f = (h - a[1]) / (b[0] - a[1]);
+    var dl = delka(a[3], b[3]);
     return {
-      bod: bod,
-      kurz: kurzZeSouradnic([a[1], a[2]], [b[1], b[2]]),
-      rychlost: vzdalenostKm([a[1], a[2]], [b[1], b[2]]) / (b[0] - a[0]),
-      nad: a[4],
-      dalsi: b[3],
-      zbyvaKm: zbyva
+      lat: a[2] + (b[2] - a[2]) * f, lon: normal(a[3] + dl * f), i: i, zastavka: false,
+      kurz: kurzZeSouradnic(bod(i), bod(i + 1)),
+      rychlost: vzdalenostKm(bod(i), bod(i + 1)) / (b[0] - a[1])
     };
   }
+  function svetXY(lat, lon) { return [(lon + 180) * 10, (90 - lat) * 10]; }
 
-  // poloha nad Brnem v minutě m od 18:00: { x, y, dx, ulice, zastavka }
+  // poloha nad Brnem v minutě m od 18:00
   function nadBrnem(m) {
-    var b = trasa.body;
-    var t = m * 10;
-    var i = 0;
+    var b = trasa.body, t = m * 10, i = 0;
     while (i < b.length - 2 && t >= b[i + 1][2]) i++;
     var a = b[i], c = b[i + 1];
     var f = c[2] > a[2] ? Math.min(1, Math.max(0, (t - a[2]) / (c[2] - a[2]))) : 1;
     var zastavka = null;
     trasa.zastavky.forEach(function (z) { if (t >= z.od && t <= z.do && z.do > z.od) zastavka = z; });
-    return {
-      x: a[0] + (c[0] - a[0]) * f,
-      y: a[1] + (c[1] - a[1]) * f,
-      dx: c[0] - a[0], dy: c[1] - a[1],
-      index: i,
-      ulice: trasa.ulice[c[3]] || trasa.ulice[a[3]] || '',
-      zastavka: zastavka
-    };
+    return { x: a[0] + (c[0] - a[0]) * f, y: a[1] + (c[1] - a[1]) * f, dx: c[0] - a[0], dy: c[1] - a[1], index: i,
+             ulice: trasa.ulice[c[3]] || trasa.ulice[a[3]] || '', zastavka: zastavka };
   }
 
   // ---------- Kreslení ----------
-  var smer = 1;   // 1 = saně letí doprava, -1 = doleva
-  function umisti(x, y) {
-    var w = mapa.clientWidth, h = mapa.clientHeight;
-    var sw = trasa.sirka * meritko, sh = trasa.vyska * meritko;
-    var tx = sw <= w ? (w - sw) / 2 : Math.min(0, Math.max(w - sw, w / 2 - x * meritko));
-    var ty = sh <= h ? (h - sh) / 2 : Math.min(0, Math.max(h - sh, h / 2 - y * meritko));
-    svet.style.width = sw + 'px';
-    svet.style.height = sh + 'px';
-    svet.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px)';
-    var s = 'scale(' + (1 / meritko).toFixed(4) + ')';
-    if (pxLetadlo.getAttribute('transform') !== s) { pxLetadlo.setAttribute('transform', s); pxCil.setAttribute('transform', s); }
+  function vychoziMeritko(v) {
+    var w = mapa.clientWidth, h = mapa.clientHeight, fit = Math.min(w / v.sirka, h / v.vyska);
+    if (v === SVET) return Math.max(fit, w / 1500);
+    return 0.6;
   }
-
-  function nakresliMista(dosud) {
-    var html = '';
-    trasa.zastavky.forEach(function (z) {
-      var navstiveno = dosud >= z.od;
-      html += '<g class="radar__misto' + (navstiveno ? ' radar__misto--hotovo' : '') + '" transform="translate(' + z.x + ' ' + z.y + ') scale(' + (1 / meritko).toFixed(4) + ')">' +
+  function meritkaVrstvy(v) {
+    var w = mapa.clientWidth, h = mapa.clientHeight, fit = Math.min(w / v.sirka, h / v.vyska);
+    if (v === SVET) return [fit, w / 2400, w / 1500, w / 900, w / 500].filter(function (m) { return m >= fit - 1e-6; });
+    return v.meritka.filter(function (m) { return m >= Math.min(fit, v.meritka[0]); });
+  }
+  function umisti(v, x, y) {
+    if (!v.meritko) v.meritko = vychoziMeritko(v);
+    var m = v.meritko, w = mapa.clientWidth, h = mapa.clientHeight;
+    var sw = v.sirka * m, sh = v.vyska * m;
+    var tx = sw <= w ? (w - sw) / 2 : Math.min(0, Math.max(w - sw, w / 2 - x * m));
+    var ty = sh <= h ? (h - sh) / 2 : Math.min(0, Math.max(h - sh, h / 2 - y * m));
+    v.koren.style.width = sw + 'px';
+    v.koren.style.height = sh + 'px';
+    v.koren.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px)';
+    var s = 'scale(' + (1 / m).toFixed(5) + ')';
+    Array.prototype.forEach.call(v.px, function (e) { if (e.getAttribute('transform') !== s) e.setAttribute('transform', s); });
+  }
+  function nakresliMista(v, mista) {
+    if (!v.meritko) v.meritko = vychoziMeritko(v);
+    var s = (1 / v.meritko).toFixed(5), html = '';
+    mista.forEach(function (z) {
+      html += '<g class="radar__misto' + (z.hotovo ? ' radar__misto--hotovo' : '') + '" transform="translate(' + Math.round(z.x) + ' ' + Math.round(z.y) + ') scale(' + s + ')">' +
               '<circle r="4"/><text x="8" y="-7">' + z.nazev + '</text></g>';
     });
-    if (mista.getAttribute('data-html') !== html) { mista.innerHTML = html; mista.setAttribute('data-html', html); }
+    if (v.mista.getAttribute('data-html') !== html) { v.mista.innerHTML = html; v.mista.setAttribute('data-html', html); }
+  }
+  function ukazLetadlo(v, x, y, dx) {
+    v.letadlo.style.display = '';
+    if (Math.abs(dx) > 1e-6) v.smer = dx < 0 ? -1 : 1;
+    v.letadlo.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')');
+    v.ikona.setAttribute('transform', 'scale(' + (v.smer * 0.85) + ' 0.85)');
+  }
+  function ukazCil(v, x, y, text) {
+    v.cil.style.display = '';
+    v.cil.setAttribute('transform', 'translate(' + Math.round(x) + ' ' + Math.round(y) + ')');
+    var t = v.cil.querySelector('text');
+    if (t.textContent !== text) t.textContent = text;
   }
 
-  function stopaDo(poloha) {
+  // stopa kolem světa od odletu do hodiny h (při přechodu přes datovou hranici se čára přeruší)
+  function stopaSvet(h) {
+    var d = '', px = null;
+    function pridej(lat, lon) {
+      var p = svetXY(lat, lon);
+      d += (px === null || Math.abs(p[0] - px) > 1800 ? 'M' : 'L') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+      px = p[0];
+    }
+    for (var i = 0; i < CESTA.length - 1; i++) {
+      var a = CESTA[i], b = CESTA[i + 1];
+      if (h <= a[1]) break;
+      var konec = Math.min(1, (h - a[1]) / (b[0] - a[1]));
+      var dl = delka(a[3], b[3]);
+      for (var k = 0; k <= 24; k++) {
+        var f = konec * k / 24;
+        pridej(a[2] + (b[2] - a[2]) * f, normal(a[3] + dl * f));
+      }
+      if (konec < 1) break;
+    }
+    return d;
+  }
+  function stopaBrno(p) {
     var b = trasa.body, d = '';
-    for (var i = 0; i <= poloha.index; i++) d += (i ? 'L' : 'M') + b[i][0] + ' ' + b[i][1];
-    return d + 'L' + poloha.x.toFixed(1) + ' ' + poloha.y.toFixed(1);
+    for (var i = 0; i <= p.index; i++) d += (i ? 'L' : 'M') + b[i][0] + ' ' + b[i][1];
+    return d + 'L' + p.x.toFixed(1) + ' ' + p.y.toFixed(1);
   }
 
   function nastavText(e, text) { if (e.textContent !== text) e.textContent = text; }
+
+  function zvolScenu(nova) {
+    scena = nova;
+    SVET.koren.style.display = nova === 'svet' ? '' : 'none';
+    MESTO.koren.style.display = nova === 'brno' ? '' : 'none';
+    Array.prototype.forEach.call(okno.querySelectorAll('.radar__prepinac button'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-scena') === nova));
+    });
+    var v = nova === 'svet' ? SVET : MESTO;
+    zdroj.innerHTML = v.zdroj;
+    mapa.classList.toggle('radar__mapa--hotovo', v.nacteno);
+    nactiVrstvu(v);
+  }
 
   function snimek() {
     beh = 0;
     if (!okno.open) return;
     var t = H.ted();
-    var vMinutach = (t - PRILET) / MINUTA;
-    var pred = t < PRILET, po = t >= ODLET;
+    var h = (t - cas(0)) / HODINA;
+    var vBrne = t >= PRILET && t < ODLET;
+    var fazeTed = t < PRILET ? 'pred' : vBrne ? 'brno' : 'po';
+    if (fazeTed !== faze) { faze = fazeTed; posledniText = 0; if (!rucne) zvolScenu(vBrne ? 'brno' : 'svet'); }
     var textyTed = t - posledniText > 900;
     if (textyTed) posledniText = t;
 
-    pruh.style.width = (Math.min(1, Math.max(0, (t - cas(0)) / (PRILET - cas(0)))) * 100).toFixed(2) + '%';
-    tlacitkoDopis.hidden = !pred || !(H.dopis && H.dopis.otevri);
+    pruh.style.width = (Math.min(1, Math.max(0, (h - 3) / 15)) * 100).toFixed(2) + '%';
+    tlacitkoDopis.hidden = t >= PRILET || !(H.dopis && H.dopis.otevri);
 
-    if (trasa) {
+    var s = kolemSveta(h);
+    // ---- svět
+    if (scena === 'svet') {
+      var mista = CESTA.slice(1).filter(function (c) { return c[4] !== 'Brno' || t >= PRILET; }).map(function (c) {
+        var p = svetXY(c[2], c[3]);
+        return { x: p[0], y: p[1], nazev: c[4], hotovo: h >= c[0] };
+      });
+      var pol = svetXY(90, -157.4);
+      mista.unshift({ x: pol[0], y: pol[1] + 4, nazev: 'Severní pól', hotovo: true });
+      nakresliMista(SVET, mista);
+      SVET.stopa.setAttribute('d', stopaSvet(h));
+      var p = svetXY(s.lat, s.lon);
+      if (vBrne) { var b = svetXY(BRNO[0], BRNO[1]); p = b; }
+      if (h < 3) SVET.letadlo.style.display = 'none';
+      else ukazLetadlo(SVET, p[0], p[1], s.zastavka ? 0 : -1);
+      if (t < PRILET) { var c2 = svetXY(BRNO[0], BRNO[1]); ukazCil(SVET, c2[0], c2[1], 'Brno 18:00'); }
+      else SVET.cil.style.display = 'none';
+      umisti(SVET, p[0], p[1]);
+    }
+    // ---- Brno
+    if (scena === 'brno' && trasa) {
       var z = trasa.zastavky[0];
-      if (pred) {
-        letadlo.style.display = 'none';
-        cil.style.display = '';
-        cil.setAttribute('transform', 'translate(' + z.x + ' ' + z.y + ')');
-        stopa.setAttribute('d', '');
-        nakresliMista(-1);
-        umisti(z.x, z.y);
+      if (t < PRILET) {
+        MESTO.letadlo.style.display = 'none';
+        ukazCil(MESTO, z.x, z.y, 'Přílet v 18:00');
+        MESTO.stopa.setAttribute('d', '');
+        nakresliMista(MESTO, trasa.zastavky.map(function (q) { return { x: q.x, y: q.y, nazev: q.nazev, hotovo: false }; }));
+        umisti(MESTO, z.x, z.y);
       } else {
-        var p = nadBrnem(Math.min(60, vMinutach));
-        cil.style.display = 'none';
-        if (po) {
-          letadlo.style.display = 'none';
-        } else {
-          letadlo.style.display = '';
-          if (Math.abs(p.dx) > 0.5) smer = p.dx < 0 ? -1 : 1;
-          letadlo.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')');
-          ikona.setAttribute('transform', 'scale(' + (smer * 0.85) + ' 0.85)');
-        }
-        stopa.setAttribute('d', stopaDo(p));
-        nakresliMista(Math.min(600, vMinutach * 10));
-        if (po && celaMapa) umisti(trasa.sirka / 2, trasa.vyska / 2);
-        else umisti(p.x, p.y);
+        var minut = Math.min(60, (t - PRILET) / 60000);
+        var q = nadBrnem(minut);
+        MESTO.cil.style.display = 'none';
+        if (vBrne) ukazLetadlo(MESTO, q.x, q.y, Math.abs(q.dx) > 0.5 ? q.dx : 0);
+        else MESTO.letadlo.style.display = 'none';
+        MESTO.stopa.setAttribute('d', stopaBrno(q));
+        nakresliMista(MESTO, trasa.zastavky.map(function (r) { return { x: r.x, y: r.y, nazev: r.nazev, hotovo: minut * 10 >= r.od }; }));
+        umisti(MESTO, vBrne ? q.x : trasa.sirka / 2, vBrne ? q.y : trasa.vyska / 2);
       }
     }
 
     if (textyTed) {
-      if (pred) {
-        var e = nadEvropou(t);
-        nastavText(stav, 'Saně letí ' + e.nad + '. Do Brna zbývá ' + cislo(e.zbyvaKm) + ' km, přílet za ' + hodinyAMinuty(PRILET - t) + '.');
-        nastavText(udaje.vyska, cislo(10700 + 40 * Math.sin(t / 20000)) + ' m');
-        nastavText(udaje.rychlost, cislo(e.rychlost) + ' km/h');
-        nastavText(udaje.kurz, Math.round(e.kurz) + '°');
-      } else if (!po && trasa) {
-        var q = nadBrnem(vMinutach);
-        if (q.zastavka) {
-          nastavText(stav, 'Ježíšek rozváží dárky: ' + q.zastavka.nazev + '. Konec rozvozu za ' + hodinyAMinuty(ODLET - t) + '.');
+      var dalsi = CESTA[Math.min(CESTA.length - 1, s.i + 1)];
+      var ted = CESTA[s.i];
+      if (h < 3) {
+        nastavText(stav, 'Ježíšek se chystá na Severním pólu a nakládá dárky. Odlet ve 3:00, do Brna přiletí v 18:00.');
+        nastavText(udaje.vyska, '0 m');
+        nastavText(udaje.rychlost, '0 km/h');
+        nastavText(udaje.kurz, '—');
+      } else if (vBrne && trasa) {
+        var q2 = nadBrnem((t - PRILET) / 60000);
+        if (q2.zastavka) {
+          nastavText(stav, 'Ježíšek rozváží dárky v Brně: ' + q2.zastavka.nazev + '. Konec rozvozu za ' + hodinyAMinuty(ODLET - t) + '.');
           nastavText(udaje.rychlost, '0 km/h');
           nastavText(udaje.vyska, cislo(28 + 2 * Math.sin(t / 3000)) + ' m');
         } else {
-          nastavText(stav, 'Saně letí nad Brnem' + (q.ulice ? ': ' + q.ulice : '') + '. Konec rozvozu za ' + hodinyAMinuty(ODLET - t) + '.');
+          nastavText(stav, 'Saně letí nad Brnem' + (q2.ulice ? ': ' + q2.ulice : '') + '. Konec rozvozu za ' + hodinyAMinuty(ODLET - t) + '.');
           nastavText(udaje.rychlost, String(trasa.rychlost).replace('.', ',') + ' km/h');
           nastavText(udaje.vyska, cislo(38 + 4 * Math.sin(t / 4000)) + ' m');
         }
-        var k = (Math.atan2(q.dx, -q.dy) * 180 / Math.PI + 360) % 360;
-        if (Math.abs(q.dx) + Math.abs(q.dy) > 0.5) nastavText(udaje.kurz, Math.round(k) + '°');
-        else if (!udaje.kurz.textContent) nastavText(udaje.kurz, '—');
-      } else if (!pred && !trasa) {
+        var k = (Math.atan2(q2.dx, -q2.dy) * 180 / Math.PI + 360) % 360;
+        if (Math.abs(q2.dx) + Math.abs(q2.dy) > 0.5) nastavText(udaje.kurz, Math.round(k) + '°');
+        else if (!udaje.kurz.textContent || udaje.kurz.textContent === '0°') nastavText(udaje.kurz, '—');
+      } else if (vBrne) {
         nastavText(stav, 'Saně jsou nad Brnem a rozvážejí dárky.');
       } else {
-        nastavText(stav, 'Dárky jsou rozvezené! Saně letí zpátky na Severní pól. Veselé Vánoce!');
-        nastavText(udaje.vyska, '10\u00a0700 m');
-        nastavText(udaje.rychlost, '1\u00a0200 km/h');
-        nastavText(udaje.kurz, '0°');
+        var doBrna = t < PRILET ? ' Do Brna přiletí za ' + hodinyAMinuty(PRILET - t) + '.' : '';
+        if (s.zastavka && s.i === CESTA.length - 1) {
+          nastavText(stav, 'Ježíšek rozváží dárky ' + ted[7] + ' a pak se vrátí ' + CESTA[0][6] + '. Veselé Vánoce!');
+        } else if (s.zastavka) {
+          nastavText(stav, 'Ježíšek právě rozváží dárky ' + ted[7] + '.' + doBrna);
+        } else {
+          var km = t < PRILET ? ' Do Brna zbývá ' + cislo(zbyvaDoBrna(s)) + ' km.' : '';
+          nastavText(stav, 'Saně letí ' + ted[5] + ' ' + dalsi[6] + ' (přílet v ' + cas2(prilet(dalsi)) + ').' + km + doBrna +
+                     (t >= ODLET ? ' Dárky v Brně jsou rozvezené.' : ''));
+        }
+        nastavText(udaje.vyska, s.zastavka ? '300 m' : cislo(10700 + 40 * Math.sin(t / 20000)) + ' m');
+        nastavText(udaje.rychlost, cislo(s.rychlost) + ' km/h');
+        nastavText(udaje.kurz, s.zastavka ? '—' : Math.round(s.kurz) + '°');
       }
     }
-    if (pred || !po) beh = requestAnimationFrame(snimek);
-    else if (!trasa) beh = requestAnimationFrame(snimek);
+    beh = requestAnimationFrame(snimek);
+  }
+
+  function zbyvaDoBrna(s) {
+    var km = vzdalenostKm([s.lat, s.lon], bod(s.i + 1));
+    for (var j = s.i + 1; j < I_BRNO; j++) km += vzdalenostKm(bod(j), bod(j + 1));
+    return km;
   }
 
   function spust() { if (!beh) beh = requestAnimationFrame(snimek); }
 
-  // ---------- Načtení mapy a trasy až po otevření ----------
-  var nacitaSe = false;
-  function nactiData() {
-    if (nacitaSe) return;
-    nacitaSe = true;
-    podklad.onload = function () { mapa.classList.add('radar__mapa--hotovo'); };
-    podklad.onerror = function () { nastavText(nacitani, 'Mapu se nepodařilo načíst.'); };
-    podklad.src = 'assets/img/radar/brno.svg';
-    var s = document.createElement('script');
-    s.src = 'assets/js/radar-trasa.js';
-    s.onload = function () {
-      var t = H.radarTrasa;
-      if (!t || !t.body || !t.body.length || !t.zastavky) return;
-      trasa = t;
-      vrstva.setAttribute('viewBox', '0 0 ' + t.sirka + ' ' + t.vyska);
-      podklad.width = t.sirka;
-      podklad.height = t.vyska;
-      celaMapa = H.ted() >= ODLET;
-      if (celaMapa) meritko = vychoziCelaMapa();
-      posledniText = 0;
-      spust();
-    };
-    s.onerror = function () { nastavText(nacitani, 'Mapu se nepodařilo načíst.'); };
-    document.head.appendChild(s);
+  // ---------- Načtení map až po otevření ----------
+  var trasaSeNacita = false;
+  function nactiVrstvu(v) {
+    if (!v.podklad.getAttribute('src')) {
+      v.podklad.onload = function () { v.nacteno = true; if ((scena === 'svet' ? SVET : MESTO) === v) mapa.classList.add('radar__mapa--hotovo'); };
+      v.podklad.onerror = function () { nastavText(nacitani, 'Mapu se nepodařilo načíst.'); };
+      v.podklad.src = v.src;
+    }
+    if (v === MESTO && !trasaSeNacita) {
+      trasaSeNacita = true;
+      var s = document.createElement('script');
+      s.src = 'assets/js/radar-trasa.js';
+      s.onload = function () {
+        var t = H.radarTrasa;
+        if (t && t.body && t.body.length && t.zastavky) { trasa = t; posledniText = 0; }
+      };
+      s.onerror = function () { nastavText(nacitani, 'Mapu se nepodařilo načíst.'); };
+      document.head.appendChild(s);
+    }
   }
 
-  function vychoziCelaMapa() {
-    return Math.min(mapa.clientWidth / trasa.sirka, mapa.clientHeight / trasa.vyska);
-  }
-
+  Array.prototype.forEach.call(okno.querySelectorAll('.radar__prepinac button'), function (b) {
+    b.addEventListener('click', function () { rucne = true; zvolScenu(b.getAttribute('data-scena')); });
+  });
   Array.prototype.forEach.call(okno.querySelectorAll('.radar__zoom'), function (b) {
     b.addEventListener('click', function () {
-      var krok = +b.getAttribute('data-krok');
-      var i = 0;
-      while (i < MERITKA.length - 1 && MERITKA[i] < meritko - 0.001) i++;
-      if (krok < 0 && MERITKA[i] > meritko + 0.001) i--;
-      meritko = MERITKA[Math.min(MERITKA.length - 1, Math.max(0, i + krok))];
-      if (trasa) meritko = Math.max(meritko, Math.min(vychoziCelaMapa(), MERITKA[0]));
-      celaMapa = false;
-      posledniText = 0;
-      spust();
-      if (H.ted() >= ODLET) snimek();
+      var v = scena === 'svet' ? SVET : MESTO;
+      var m = meritkaVrstvy(v), i = 0;
+      while (i < m.length - 1 && m[i] < v.meritko - 1e-6) i++;
+      if (+b.getAttribute('data-krok') < 0 && m[i] > v.meritko + 1e-6) i--;
+      v.meritko = m[Math.min(m.length - 1, Math.max(0, i + +b.getAttribute('data-krok')))];
     });
   });
-
-  window.addEventListener('resize', function () { if (okno.open) { spust(); if (H.ted() >= ODLET) snimek(); } });
 
   function otevri() {
     okno.showModal();
     posledniText = 0;
-    nactiData();
+    rucne = false;
+    faze = '';
+    nactiVrstvu(MESTO);   // trasa Brna se hodí i pro světovou mapu po 18:00
     spust();
   }
   okno.querySelector('.karta__zavrit').addEventListener('click', function () { okno.close(); });

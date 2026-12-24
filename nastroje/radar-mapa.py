@@ -7,7 +7,8 @@ Připraví mapu Brna (centrum, Kohoutovice, Černá Pole) a trasu saní pro Rada
 Data: © přispěvatelé OpenStreetMap, licence ODbL (https://www.openstreetmap.org/copyright).
 Stáhnou se z API OpenStreetMap (malé výřezy VYREZY, API má limit 50 000 bodů na výřez), nebo se vezmou
 ze složky zadané parametrem (soubory v01.osm, v02.osm, …):
-  python3 nastroje/radar-mapa.py [složka]
+  python3 nastroje/radar-mapa.py [složka] [cesta k my-homepage/data/mapa.js]
+Druhý parametr připraví i tečkovou mapu světa assets/img/radar/svet.svg (pevnina Natural Earth, volné dílo).
 """
 import heapq
 import json
@@ -376,3 +377,38 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+def svet(mapa_js, cil):
+    """Tečková mapa světa pro radar z tečkové mapy pevniny my-homepage (data/mapa.js, Natural Earth, volné dílo).
+    Souřadnice: x = (délka + 180) × 10, y = (90 − šířka) × 10."""
+    s = open(mapa_js, encoding='utf-8').read()
+    g = json.loads(s[s.index('{'):s.rindex('}') + 1])
+    krok, horni = g['step'], g['top']
+    tecky = []
+    for j, radek in enumerate(g['rle']):
+        i = 0
+        for k in range(0, len(radek), 2):
+            v, n = radek[k], radek[k + 1]
+            if v:
+                for m in range(n):
+                    x = (i + m + 0.5) * krok * 10
+                    y = (90 - (horni - (j + 0.5) * krok)) * 10
+                    tecky.append('M%g %gh0' % (round(x, 1), round(y, 1)))
+            i += n
+    w, h = 3600, 1470
+    mrizka = ''.join('M%d 0V%d' % (x, h) for x in range(0, w + 1, 300)) + ''.join('M0 %dH%d' % (y, w) for y in range(0, h + 1, 300))
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">\n' % (w, h, w, h) +
+           '<!-- Pevnina: Natural Earth (volné dílo) přes my-homepage/data/mapa.js, připravila nastroje/radar-mapa.py -->\n'
+           '<rect width="%d" height="%d" fill="#0b1422"/>\n' % (w, h) +
+           '<path fill="none" stroke="#14253b" stroke-width="2" d="%s"/>\n' % mrizka +
+           '<path fill="none" stroke="#1d3350" stroke-width="3" d="M0 900H%d"/>\n' % w +
+           '<path fill="none" stroke="#3a5f86" stroke-width="10" stroke-linecap="round" d="%s"/>\n' % ''.join(tecky) +
+           '</svg>\n')
+    with open(cil, 'w', encoding='utf-8') as f:
+        f.write(svg)
+    print('svět %d teček, %d kB' % (len(tecky), len(svg.encode()) // 1024))
+
+
+if len(sys.argv) > 2 and __name__ == '__main__':
+    svet(sys.argv[2], os.path.join(KOREN, 'assets/img/radar/svet.svg'))
